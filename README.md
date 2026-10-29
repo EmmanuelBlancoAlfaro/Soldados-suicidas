@@ -1,11 +1,11 @@
 # Soldados-suicidas
 
-**Proyecto Programado 1 — Paradigma imperativo/procedimental**
+Proyecto Programado 1 — Paradigma imperativo/procedimental
 IC4700 Lenguajes de Programación · Segundo Semestre 2026 · Grupo 2
 
-Diseño de un algoritmo, mediante **programación estructurada**, que resuelve numéricamente una ecuación
+Diseño de un algoritmo, mediante programación estructurada, que resuelve numéricamente una ecuación
 diferencial ordinaria (la caída amortiguada de un paracaidista) y su implementación en tres lenguajes
-imperativos/procedimentales: **C**, **Pascal** y **Fortran**.
+imperativos/procedimentales: C, Pascal y Fortran.
 
 Integrantes: 
 - Sebastian Andres Chaves Rojas
@@ -30,7 +30,7 @@ Integrantes:
 
 ## 1. El problema
 
-Un paracaidista cae verticalmente **desde el reposo**, con el paracaídas **ya abierto** (salto de línea
+Un paracaidista cae verticalmente desde el reposo, con el paracaídas ya abierto (salto de línea
 estática). El peso combinado del paracaidista y su equipo es $W$. El aire ejerce una fuerza de
 resistencia proporcional a la velocidad, $R = \beta v$.
 
@@ -40,9 +40,9 @@ Se debe obtener:
 - la distancia recorrida en función del tiempo, $x(t)$;
 - el valor de la constante $\beta$ del paracaídas que garantiza un aterrizaje seguro.
 
-**Pregunta de investigación:** encontrar, *mediante el algoritmo*, el valor de $\beta$ tal que una persona
-de **80 kg** con un equipo de **50 kg**, que salta desde **1 500 m**, llegue al suelo a aproximadamente
-**8 km/h**.
+Pregunta de investigación: encontrar, *mediante el algoritmo*, el valor de $\beta$ tal que una persona
+de 80 kg con un equipo de 50 kg, que salta desde 1 500 m, llegue al suelo a aproximadamente
+8 km/h.
 
 El programa recibe tres parámetros del usuario:
 
@@ -52,12 +52,9 @@ El programa recibe tres parámetros del usuario:
 | Peso de la impedimenta  | kg     |
 | Altura de salto         | m      |
 
-> En lenguaje cotidiano el "peso" se da en kg, pero en el modelo $W$ es una **fuerza**. Por eso el
-> programa convierte: $W = (m_{paracaidista} + m_{equipo}) \cdot g$, con $g = 9.81\ \text{m/s}^2$.
-
 ## 2. Modelo matemático
 
-Se toma el punto de salto $A$ como origen y el eje positivo **hacia abajo**. Actúan dos fuerzas: el peso
+Se toma el punto de salto $A$ como origen y el eje positivo hacia abajo. Actúan dos fuerzas: el peso
 $W$ (hacia abajo) y la resistencia $R = \beta v$ (hacia arriba). Por la segunda ley de Newton, con
 $m = W/g$:
 
@@ -85,9 +82,9 @@ $$
 x(t) = \frac{W}{\beta}\left(t + \frac{W}{\beta g}\,e^{-\beta g t / W} - \frac{W}{\beta g}\right)
 $$
 
-Cuando $t \to \infty$, la velocidad tiende a la **velocidad límite** $v_L = W/\beta$.
+Cuando $t \to \infty$, la velocidad tiende a la velocidad límite $v_L = W/\beta$.
 
-En los programas, esta solución se usa como **referencia** para medir el error de la solución numérica.
+En los programas, esta solución se usa como referencia para medir el error de la solución numérica.
 
 ## 4. Forma 2: solución numérica (Runge-Kutta de cuarto orden)
 
@@ -106,12 +103,12 @@ w_{i+1} &= w_i + \tfrac{1}{6}(k_1 + 2k_2 + 2k_3 + k_4)
 \end{aligned}
 $$
 
-> **Nota:** el enunciado indica $i = 1, 2, \dots, N-1$, pero para generar los $N+1$ puntos
+> Nota: el enunciado indica $i = 1, 2, \dots, N-1$, pero para generar los $N+1$ puntos
 > $w_0, \dots, w_N$ el índice debe recorrer $i = 0, 1, \dots, N-1$ (así aparece en [Burden85]).
 
 ### Adaptación al problema
 
-Se resuelve el **sistema** de dos ecuaciones acopladas, aplicando RK4 a ambas en el mismo paso:
+Se resuelve el sistema de dos ecuaciones acopladas, aplicando RK4 a ambas en el mismo paso:
 
 $$
 \frac{dv}{dt} = f_v(t, v) = g - \frac{\beta g}{W}\,v
@@ -119,54 +116,59 @@ $$
 \frac{dx}{dt} = f_x(t, v) = v
 $$
 
-Así **no** se usa la fórmula analítica de $v(t)$ para calcular $x(t)$: ambas magnitudes salen
+Así no se usa la fórmula analítica de $v(t)$ para calcular $x(t)$: ambas magnitudes salen
 exclusivamente del método numérico.
 
 Detalles de la implementación:
 
-- **Intervalo de integración.** No se conoce de antemano el tiempo de llegada $b$, así que se integra con
-  un paso $h$ fijo **mientras** $x < H$ (altura de salto). $N$ es el número de pasos que se dieron.
-- **Instante del aterrizaje.** En el último paso $x$ pasa de estar por debajo de $H$ a superarlo. La
+- Intervalo de integración. No se conoce de antemano el tiempo de llegada $b$, así que se integra con
+  un paso $h$ fijo mientras $x < H$ (altura de salto). $N$ es el número de pasos que se dieron.
+- Instante del aterrizaje. En el último paso $x$ pasa de estar por debajo de $H$ a superarlo. La
   velocidad de aterrizaje se obtiene por interpolación lineal entre esos dos puntos.
-- **Elección del paso.** La constante de tiempo del sistema es $\tau = W/(\beta g)$. Si $h$ es grande
+- Elección del paso. La constante de tiempo del sistema es $\tau = W/(\beta g)$. Si $h$ es grande
   comparado con $\tau$, RK4 se vuelve inestable. Se usa $h = \min(0.05,\ \tau/20)$.
 
 ## 5. Técnica computacional: búsqueda de β
 
-La velocidad de aterrizaje $v_{aterrizaje}(\beta)$ **disminuye** al aumentar $\beta$. Encontrar el
-$\beta$ buscado equivale entonces a resolver
+La velocidad con la que se llega al suelo disminuye al aumentar β. Encontrar el β buscado equivale
+entonces a resolver la ecuación
 
 $$
-F(\beta) = v_{aterrizaje}(\beta) - v_{objetivo} = 0, \qquad v_{objetivo} = 8\ \text{km/h} \approx 2.2222\ \text{m/s}
+F(\beta) = v_{aterrizaje}(\beta) - v_{objetivo} = 0
 $$
 
-Para resolverla se usa el **método de bisección**:
+donde la velocidad objetivo es 8 km/h ≈ 2.2222 m/s.
 
-1. **Acotar:** empezar con $\beta = 1$ e irlo duplicando hasta que la velocidad de aterrizaje sea menor
-   que la objetivo. Así se obtiene un intervalo $[\beta_{inf}, \beta_{sup}]$ que contiene la raíz.
-2. **Bisecar:** en cada iteración simular la caída con RK4 usando $\beta_{medio}$, y quedarse con la mitad
-   del intervalo donde cambia el signo de $F$.
-3. **Detener** cuando $\beta_{sup} - \beta_{inf} < 10^{-6}$.
+Para resolverla se usa el método de bisección:
 
-Cada evaluación de $F(\beta)$ corresponde a una simulación completa del salto, hecha con RK4.
+1. Acotar: empezar con β = 1 e irlo duplicando hasta que la velocidad de aterrizaje sea menor que la
+   objetivo. Así se obtiene un intervalo `[beta_inf, beta_sup]` que contiene la raíz.
+2. Bisecar: en cada iteración simular la caída con RK4 usando el punto medio `beta_medio`, y quedarse
+   con la mitad del intervalo donde cambia el signo de F.
+3. Detener cuando `beta_sup - beta_inf < 1e-6`.
+
+Cada evaluación de F(β) corresponde a una simulación completa del salto, hecha con RK4.
 
 ### Valor de referencia esperado
 
-Desde 1 500 m el paracaidista alcanza la velocidad límite mucho antes de aterrizar ($\tau \approx 0.23$ s
-contra $\approx 675$ s de caída). Por eso el resultado debe coincidir con $\beta \approx W / v_{objetivo}$:
+Desde 1 500 m el paracaidista alcanza la velocidad límite mucho antes de aterrizar (τ ≈ 0.23 s, contra
+≈ 675 s de caída). Por eso el resultado debe coincidir con la fórmula de la velocidad límite despejada
+para β:
 
 $$
-\beta \approx \frac{130 \cdot 9.81}{2.2222} \approx 573.885\ \text{N·s/m (kg/s)}
+\beta \approx \frac{W}{v_{objetivo}} = \frac{130 \cdot 9.81}{2.2222} \approx 573.885
 $$
 
-Un prototipo del algoritmo confirmó este valor: $\beta = 573.885$, tiempo de caída $\approx 675.2$ s y
+Las unidades de β son N·s/m, equivalentes a kg/s.
+
+Un prototipo del algoritmo confirmó este valor: β = 573.885, tiempo de caída ≈ 675.2 s y
 29 iteraciones de bisección. Cualquiera de las tres implementaciones debe reproducir este resultado.
 
 ## 6. Diseño estructurado del algoritmo
 
-Los tres programas siguen **el mismo diseño**, definido en los diagramas de Nassi-Shneiderman de
-[`Diagramas/`](Diagramas/). Cada módulo hace una sola cosa (**cohesión / binding funcional**) y se comunica
-solo por parámetros (**acoplamiento / coupling de datos**). No hay variables globales: solo constantes
+Los tres programas siguen el mismo diseño, definido en los diagramas de Nassi-Shneiderman de
+[`Diagramas/`](Diagramas/). Cada módulo hace una sola cosa (cohesión / binding funcional) y se comunica
+solo por parámetros (acoplamiento / coupling de datos). No hay variables globales: solo constantes
 ($g$, velocidad objetivo, tolerancia).
 
 | Módulo                | Entradas                       | Salidas                             | Responsabilidad                                         |
@@ -228,7 +230,7 @@ Las instrucciones específicas están en el README de cada carpeta.
 
 ## 9. Referencias
 
-- **[Spiegel83]** Spiegel, Murray. *Ecuaciones Diferenciales Aplicadas*. México DF: Prentice-Hall, 1983,
+- [Spiegel83] Spiegel, Murray. *Ecuaciones Diferenciales Aplicadas*. México DF: Prentice-Hall, 1983,
   pp. 76-78. (Planteamiento del modelo.)
-- **[Burden85]** Burden, Richard L.; J. Douglas Faires. *Análisis Numérico*. México DF: Grupo Editorial
+- [Burden85] Burden, Richard L.; J. Douglas Faires. *Análisis Numérico*. México DF: Grupo Editorial
   Iberoamérica, 1985, p. 248. (Método de Runge-Kutta de cuarto orden.)
