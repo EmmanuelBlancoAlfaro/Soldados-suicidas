@@ -53,3 +53,8 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Proyecto: ejecutables y archivos intermedios de los tres compiladores
+paracaidas
+*.ppu
+link*.res
