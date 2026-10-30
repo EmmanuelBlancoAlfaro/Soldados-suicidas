@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="168" viewBox="0 0 748 168">
+<title>ImprimirFila</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#111111">
+<rect x="14.0" y="14.0" width="720.0" height="50.0" fill="#dbe5f1" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="34.0" text-anchor="start" font-size="15" font-weight="bold">ImprimirFila</text>
+<text x="22.0" y="52.0" text-anchor="start" font-size="12" font-weight="normal">Entradas: t, x, v, W, β</text>
+<rect x="14.0" y="64.0" width="720.0" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
+<line x1="21.0" y1="64.0" x2="21.0" y2="94.0" stroke="#1f2933" stroke-width="1"/>
+<line x1="727.0" y1="64.0" x2="727.0" y2="94.0" stroke="#1f2933" stroke-width="1"/>
+<text x="29.0" y="83.0" text-anchor="start" font-size="13" font-weight="normal">vExacta ← VelocidadAnalitica(t, W, β)</text>
+<rect x="14.0" y="94.0" width="720.0" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
+<line x1="21.0" y1="94.0" x2="21.0" y2="124.0" stroke="#1f2933" stroke-width="1"/>
+<line x1="727.0" y1="94.0" x2="727.0" y2="124.0" stroke="#1f2933" stroke-width="1"/>
+<text x="29.0" y="113.0" text-anchor="start" font-size="13" font-weight="normal">xExacta ← DistanciaAnalitica(t, W, β)</text>
+<rect x="14.0" y="124.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="143.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar t, v, vExacta, |v − vExacta|, x, xExacta, |x − xExacta|</text>
+</g>
+</svg>

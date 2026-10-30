@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="748" height="288" viewBox="0 0 748 288">
+<title>ImprimirResultados</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#111111">
+<rect x="14.0" y="14.0" width="720.0" height="50.0" fill="#dbe5f1" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="34.0" text-anchor="start" font-size="15" font-weight="bold">ImprimirResultados</text>
+<text x="22.0" y="52.0" text-anchor="start" font-size="12" font-weight="normal">Entradas: W, β, tAterrizaje, vAterrizaje</text>
+<rect x="14.0" y="64.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="83.0" text-anchor="start" font-size="13" font-weight="normal">vLimite ← W / β</text>
+<rect x="14.0" y="94.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="113.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar W (N)</text>
+<rect x="14.0" y="124.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="143.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar V_OBJETIVO (m/s y km/h)</text>
+<rect x="14.0" y="154.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="173.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar β (N·s/m)</text>
+<rect x="14.0" y="184.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="203.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar vLimite (m/s y km/h)</text>
+<rect x="14.0" y="214.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="233.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar tAterrizaje (s)</text>
+<rect x="14.0" y="244.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
+<text x="22.0" y="263.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar vAterrizaje (m/s y km/h)</text>
+</g>
+</svg>
