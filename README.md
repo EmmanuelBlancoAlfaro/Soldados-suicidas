@@ -21,8 +21,8 @@ El programa recibe **tres datos**, escritos como decimales simples (`80`, `0.5`,
 
 | Dato | Rango aceptado | Por qué |
 |---|---|---|
-| Peso del paracaidista | 0.001 a 100 000 kg | debe haber alguien que caiga |
-| Peso de la impedimenta | 0 a 100 000 kg | se puede saltar sin equipo |
+| Masa del paracaidista | 0.001 a 100 000 kg | debe haber alguien que caiga |
+| Masa de la impedimenta | 0 a 100 000 kg | se puede saltar sin equipo |
 | Altura del salto | 0.001 a 100 000 m | 100 km es el borde de la atmósfera: más arriba no hay aire que frene y el modelo `R = β·v` deja de valer |
 
 Si un dato está mal escrito (`80,5`, `abc`) o fuera de rango, el programa lo vuelve a pedir.
