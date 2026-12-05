@@ -1,57 +1,66 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="748" height="440" viewBox="0 0 748 440">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="500" viewBox="0 0 760 500">
 <title>Programa principal</title>
 <rect width="100%" height="100%" fill="#ffffff"/>
 <g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#111111">
-<rect x="14.0" y="14.0" width="720.0" height="50.0" fill="#dbe5f1" stroke="#1f2933" stroke-width="1"/>
-<text x="22.0" y="34.0" text-anchor="start" font-size="15" font-weight="bold">Programa principal</text>
-<text x="22.0" y="52.0" text-anchor="start" font-size="12" font-weight="normal">Coordina: leer datos → calcular W → buscar β → reportar</text>
-<rect x="14.0" y="64.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
-<text x="22.0" y="83.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar el título del programa</text>
-<rect x="14.0" y="94.0" width="720.0" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="21.0" y1="94.0" x2="21.0" y2="124.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="94.0" x2="727.0" y2="124.0" stroke="#1f2933" stroke-width="1"/>
-<text x="29.0" y="113.0" text-anchor="start" font-size="13" font-weight="normal">LeerDatos(masaParacaidista, masaEquipo, H)</text>
-<rect x="14.0" y="124.0" width="720.0" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="21.0" y1="124.0" x2="21.0" y2="154.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="124.0" x2="727.0" y2="154.0" stroke="#1f2933" stroke-width="1"/>
-<text x="29.0" y="143.0" text-anchor="start" font-size="13" font-weight="normal">W ← CalcularPeso(masaParacaidista, masaEquipo)</text>
-<rect x="14.0" y="154.0" width="720.0" height="30.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
-<text x="22.0" y="173.0" text-anchor="start" font-size="13" font-weight="normal">vCaidaLibre ← √(2 · g · H)</text>
-<rect x="14.0" y="184.0" width="720.0" height="44.0" fill="#eef1f5" stroke="#1f2933" stroke-width="1"/>
-<line x1="14.0" y1="184.0" x2="244.4" y2="228.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="734.0" y1="184.0" x2="244.4" y2="228.0" stroke="#1f2933" stroke-width="1"/>
-<text x="329.8" y="203.0" text-anchor="middle" font-size="13" font-weight="normal">vCaidaLibre ≤ V_OBJETIVO</text>
-<text x="22.0" y="222.0" text-anchor="start" font-size="11" font-weight="bold">Sí</text>
-<text x="726.0" y="222.0" text-anchor="end" font-size="11" font-weight="bold">No</text>
-<rect x="14.0" y="228.0" width="230.4" height="198.0" fill="#ffffff" stroke="#1f2933" stroke-width="1"/>
-<text x="22.0" y="247.0" text-anchor="start" font-size="13" font-weight="normal">Mostrar: en caída libre ya</text>
-<text x="22.0" y="265.0" text-anchor="start" font-size="13" font-weight="normal">se aterriza a menos de 8</text>
-<text x="22.0" y="283.0" text-anchor="start" font-size="13" font-weight="normal">km/h; no hace falta</text>
-<text x="22.0" y="301.0" text-anchor="start" font-size="13" font-weight="normal">paracaídas</text>
-<rect x="244.4" y="228.0" width="489.6" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="251.4" y1="228.0" x2="251.4" y2="258.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="228.0" x2="727.0" y2="258.0" stroke="#1f2933" stroke-width="1"/>
-<text x="259.4" y="247.0" text-anchor="start" font-size="13" font-weight="normal">β ← BuscarBeta(W, H, V_OBJETIVO)</text>
-<rect x="244.4" y="258.0" width="489.6" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="251.4" y1="258.0" x2="251.4" y2="288.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="258.0" x2="727.0" y2="288.0" stroke="#1f2933" stroke-width="1"/>
-<text x="259.4" y="277.0" text-anchor="start" font-size="13" font-weight="normal">SimularCaida(W, β, H, tAterrizaje, vAterrizaje)</text>
-<rect x="244.4" y="288.0" width="489.6" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="251.4" y1="288.0" x2="251.4" y2="318.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="288.0" x2="727.0" y2="318.0" stroke="#1f2933" stroke-width="1"/>
-<text x="259.4" y="307.0" text-anchor="start" font-size="13" font-weight="normal">ImprimirResultados(W, β, tAterrizaje, vAterrizaje)</text>
-<rect x="244.4" y="318.0" width="489.6" height="48.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="251.4" y1="318.0" x2="251.4" y2="366.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="318.0" x2="727.0" y2="366.0" stroke="#1f2933" stroke-width="1"/>
-<text x="259.4" y="337.0" text-anchor="start" font-size="13" font-weight="normal">tInicial ← mín(TAUS_INICIALES · ConstanteTiempo(W, β),</text>
-<text x="259.4" y="355.0" text-anchor="start" font-size="13" font-weight="normal">tAterrizaje)</text>
-<rect x="244.4" y="366.0" width="489.6" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="251.4" y1="366.0" x2="251.4" y2="396.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="366.0" x2="727.0" y2="396.0" stroke="#1f2933" stroke-width="1"/>
-<text x="259.4" y="385.0" text-anchor="start" font-size="13" font-weight="normal">ImprimirTabla("fase inicial", W, β, tInicial)</text>
-<rect x="244.4" y="396.0" width="489.6" height="30.0" fill="#fdf6e3" stroke="#1f2933" stroke-width="1"/>
-<line x1="251.4" y1="396.0" x2="251.4" y2="426.0" stroke="#1f2933" stroke-width="1"/>
-<line x1="727.0" y1="396.0" x2="727.0" y2="426.0" stroke="#1f2933" stroke-width="1"/>
-<text x="259.4" y="415.0" text-anchor="start" font-size="13" font-weight="normal">ImprimirTabla("caída completa", W, β, tAterrizaje)</text>
+<rect x="14.0" y="14.0" width="732.0" height="68.0" fill="#dbe5f1" stroke="#1f2933"/>
+<text x="22.0" y="34.0" font-size="15" font-weight="bold" text-anchor="start">Programa principal</text>
+<text x="22.0" y="52.0" font-size="12" font-weight="normal" text-anchor="start">Entradas: —</text>
+<text x="22.0" y="70.0" font-size="12" font-weight="normal" text-anchor="start">Salidas: — (pantalla)</text>
+<rect x="14.0" y="82.0" width="732.0" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="20.0" y1="82.0" x2="20.0" y2="112.0" stroke="#1f2933"/>
+<line x1="740.0" y1="82.0" x2="740.0" y2="112.0" stroke="#1f2933"/>
+<text x="28.0" y="101.0" font-size="13" font-weight="normal" text-anchor="start">LeerDatos(mp, me, H)</text>
+<rect x="14.0" y="112.0" width="732.0" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="20.0" y1="112.0" x2="20.0" y2="142.0" stroke="#1f2933"/>
+<line x1="740.0" y1="112.0" x2="740.0" y2="142.0" stroke="#1f2933"/>
+<text x="28.0" y="131.0" font-size="13" font-weight="normal" text-anchor="start">W ← CalcularPeso(mp, me)</text>
+<rect x="14.0" y="142.0" width="732.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="22.0" y="161.0" font-size="13" font-weight="normal" text-anchor="start">vObjetivo ← V_OBJETIVO_KMH / KMH_POR_MS</text>
+<rect x="14.0" y="172.0" width="732.0" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="20.0" y1="172.0" x2="20.0" y2="202.0" stroke="#1f2933"/>
+<line x1="740.0" y1="172.0" x2="740.0" y2="202.0" stroke="#1f2933"/>
+<text x="28.0" y="191.0" font-size="13" font-weight="normal" text-anchor="start">vCaidaLibre ← VelocidadCaidaLibre(H)</text>
+<rect x="14.0" y="202.0" width="732.0" height="284.0" fill="#f3f7ee" stroke="#1f2933"/>
+<line x1="14.0" y1="202.0" x2="318.3" y2="254.0" stroke="#1f2933"/>
+<line x1="746.0" y1="202.0" x2="318.3" y2="254.0" stroke="#1f2933"/>
+<line x1="14.0" y1="254.0" x2="746.0" y2="254.0" stroke="#1f2933"/>
+<line x1="318.3" y1="254.0" x2="318.3" y2="486.0" stroke="#1f2933"/>
+<text x="318.3" y="220.0" font-size="13" font-weight="normal" text-anchor="middle">vCaidaLibre ≤ vObjetivo</text>
+<text x="24.0" y="246.0" font-size="13" font-weight="bold" text-anchor="start">Sí</text>
+<text x="736.0" y="246.0" font-size="13" font-weight="bold" text-anchor="end">No</text>
+<rect x="14.0" y="254.0" width="304.3" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="22.0" y="273.0" font-size="13" font-weight="normal" text-anchor="start">Escribir &quot;no hace falta paracaídas&quot;</text>
+<rect x="318.3" y="254.0" width="427.7" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="324.3" y1="254.0" x2="324.3" y2="284.0" stroke="#1f2933"/>
+<line x1="740.0" y1="254.0" x2="740.0" y2="284.0" stroke="#1f2933"/>
+<text x="332.3" y="273.0" font-size="13" font-weight="normal" text-anchor="start">β ← BuscarBeta(W, H, vObjetivo)</text>
+<rect x="318.3" y="284.0" width="427.7" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="324.3" y1="284.0" x2="324.3" y2="314.0" stroke="#1f2933"/>
+<line x1="740.0" y1="284.0" x2="740.0" y2="314.0" stroke="#1f2933"/>
+<text x="332.3" y="303.0" font-size="13" font-weight="normal" text-anchor="start">SimularCaida(W, β, H, tAterr, vAterr)</text>
+<rect x="318.3" y="314.0" width="427.7" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="324.3" y1="314.0" x2="324.3" y2="344.0" stroke="#1f2933"/>
+<line x1="740.0" y1="314.0" x2="740.0" y2="344.0" stroke="#1f2933"/>
+<text x="332.3" y="333.0" font-size="13" font-weight="normal" text-anchor="start">ImprimirResultados(W, β, tAterr, vAterr)</text>
+<rect x="318.3" y="344.0" width="427.7" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="326.3" y="363.0" font-size="13" font-weight="normal" text-anchor="start">tInicio ← 5 · ConstanteTiempo(W, β)</text>
+<rect x="318.3" y="374.0" width="427.7" height="82.0" fill="#f3f7ee" stroke="#1f2933"/>
+<line x1="318.3" y1="374.0" x2="694.7" y2="426.0" stroke="#1f2933"/>
+<line x1="746.0" y1="374.0" x2="694.7" y2="426.0" stroke="#1f2933"/>
+<line x1="318.3" y1="426.0" x2="746.0" y2="426.0" stroke="#1f2933"/>
+<line x1="694.7" y1="426.0" x2="694.7" y2="456.0" stroke="#1f2933"/>
+<text x="675.6" y="392.0" font-size="13" font-weight="normal" text-anchor="middle">tInicio &lt; tAterr</text>
+<text x="328.3" y="418.0" font-size="13" font-weight="bold" text-anchor="start">Sí</text>
+<text x="736.0" y="418.0" font-size="13" font-weight="bold" text-anchor="end">No</text>
+<rect x="318.3" y="426.0" width="376.4" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="324.3" y1="426.0" x2="324.3" y2="456.0" stroke="#1f2933"/>
+<line x1="688.7" y1="426.0" x2="688.7" y2="456.0" stroke="#1f2933"/>
+<text x="332.3" y="445.0" font-size="13" font-weight="normal" text-anchor="start">ImprimirTabla(&quot;Fase inicial&quot;, W, β, H, tInicio)</text>
+<rect x="694.7" y="426.0" width="51.3" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="702.7" y="445.0" font-size="13" font-weight="normal" text-anchor="start">—</text>
+<rect x="318.3" y="456.0" width="427.7" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="324.3" y1="456.0" x2="324.3" y2="486.0" stroke="#1f2933"/>
+<line x1="740.0" y1="456.0" x2="740.0" y2="486.0" stroke="#1f2933"/>
+<text x="332.3" y="475.0" font-size="13" font-weight="normal" text-anchor="start">ImprimirTabla(&quot;Caída completa&quot;, W, β, H, tAterr)</text>
 </g>
 </svg>

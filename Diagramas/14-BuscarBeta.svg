@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="328" viewBox="0 0 760 328">
+<title>BuscarBeta</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#111111">
+<rect x="14.0" y="14.0" width="732.0" height="68.0" fill="#dbe5f1" stroke="#1f2933"/>
+<text x="22.0" y="34.0" font-size="15" font-weight="bold" text-anchor="start">BuscarBeta</text>
+<text x="22.0" y="52.0" font-size="12" font-weight="normal" text-anchor="start">Entradas: W, H, vObjetivo  (requiere caída libre &gt; vObjetivo)</text>
+<text x="22.0" y="70.0" font-size="12" font-weight="normal" text-anchor="start">Salidas: β</text>
+<rect x="14.0" y="82.0" width="732.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="22.0" y="101.0" font-size="13" font-weight="normal" text-anchor="start">βInf ← 0;  βSup ← W / vObjetivo;  βMedio ← βSup / 2</text>
+<rect x="14.0" y="112.0" width="732.0" height="172.0" fill="#eef1f5" stroke="#1f2933"/>
+<text x="22.0" y="131.0" font-size="13" font-weight="normal" text-anchor="start">Mientras βSup − βInf &gt; TOLERANCIA_BETA · βSup</text>
+<rect x="42.0" y="142.0" width="704.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="50.0" y="161.0" font-size="13" font-weight="normal" text-anchor="start">βMedio ← (βInf + βSup) / 2</text>
+<rect x="42.0" y="172.0" width="704.0" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="48.0" y1="172.0" x2="48.0" y2="202.0" stroke="#1f2933"/>
+<line x1="740.0" y1="172.0" x2="740.0" y2="202.0" stroke="#1f2933"/>
+<text x="56.0" y="191.0" font-size="13" font-weight="normal" text-anchor="start">SimularCaida(W, βMedio, H, tAterr, vAterr)</text>
+<rect x="42.0" y="202.0" width="704.0" height="82.0" fill="#f3f7ee" stroke="#1f2933"/>
+<line x1="42.0" y1="202.0" x2="394.0" y2="254.0" stroke="#1f2933"/>
+<line x1="746.0" y1="202.0" x2="394.0" y2="254.0" stroke="#1f2933"/>
+<line x1="42.0" y1="254.0" x2="746.0" y2="254.0" stroke="#1f2933"/>
+<line x1="394.0" y1="254.0" x2="394.0" y2="284.0" stroke="#1f2933"/>
+<text x="394.0" y="220.0" font-size="13" font-weight="normal" text-anchor="middle">vAterr &gt; vObjetivo</text>
+<text x="52.0" y="246.0" font-size="13" font-weight="bold" text-anchor="start">Sí</text>
+<text x="736.0" y="246.0" font-size="13" font-weight="bold" text-anchor="end">No</text>
+<rect x="42.0" y="254.0" width="352.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="50.0" y="273.0" font-size="13" font-weight="normal" text-anchor="start">βInf ← βMedio</text>
+<rect x="394.0" y="254.0" width="352.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="402.0" y="273.0" font-size="13" font-weight="normal" text-anchor="start">βSup ← βMedio</text>
+<rect x="14.0" y="284.0" width="732.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="22.0" y="303.0" font-size="13" font-weight="normal" text-anchor="start">Devolver βMedio</text>
+</g>
+</svg>
