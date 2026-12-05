@@ -81,8 +81,10 @@
          (h (/ intervalo pasos-por-fila))
          (f (sistema peso beta)))
     (define (avanzar-fila estado)
-      (let repetir ((k pasos-por-fila) (e estado))
-        (if (= k 0) e (repetir (- k 1) (paso-rk4 f h e)))))
+      (let repetir ((pasos-restantes pasos-por-fila) (estado-actual estado))
+        (if (= pasos-restantes 0)
+            estado-actual
+            (repetir (- pasos-restantes 1) (paso-rk4 f h estado-actual)))))
     (let filas ((fila 0) (estado (cons 0.0 0.0)) (acumulado '()))
       (let ((con-fila (cons (cons (* (exact->inexact fila) intervalo) estado) acumulado)))
         (if (= fila n)
