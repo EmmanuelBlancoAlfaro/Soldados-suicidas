@@ -3,10 +3,6 @@
 Proyecto Programado 1 · IC4700 Lenguajes de Programación · II Semestre 2026 · Grupo 2
 Paradigma imperativo/procedimental: **C, Pascal y Fortran**, con programación estructurada.
 
-Integrantes:
-- Sebastian Andres Chaves Rojas
-- Emmanuel Blanco Alfaro
-- Cristian Jose Borbon Martinez
 
 ## 1. El problema
 
@@ -133,3 +129,11 @@ Soldados-suicidas/
 
 - [Spiegel83] Spiegel, M. *Ecuaciones Diferenciales Aplicadas*. Prentice-Hall, 1983, pp. 76-78.
 - [Burden85] Burden, R.; Faires, J. D. *Análisis Numérico*. Grupo Editorial Iberoamérica, 1985, p. 248.
+
+## Integrantes
+
+| Nombre                    | Carné      |
+|---------------------------|------------|
+| Sebastian Chaves Rojas    | 2025121975 |
+| Emmanuel Blanco Alfaro    | 2025077600 |
+| Cristian Borbón Martinez  | 2025092314 |
