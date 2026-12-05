@@ -1,135 +1,103 @@
 {
-  paracaidas.pas
+  paracaidas.pas - Caida amortiguada de un paracaidista (version en Pascal)
+  IC4700 Lenguajes de Programacion - Proyecto Programado 1
 
-  Proyecto Programado 1 - IC4700 Lenguajes de Programacion
-  Caida amortiguada de un paracaidista (version en Pascal).
+  Modelo:   (W/g) dv/dt = W - beta*v      v(0) = 0
+                  dx/dt = v               x(0) = 0
 
-  Resuelve el problema de valor inicial
+  Se resuelve con Runge-Kutta de cuarto orden (RK4) y se busca por
+  biseccion el beta con el que se aterriza a 8 km/h.
+  Cada subprograma corresponde a un diagrama de Nassi-Shneiderman (../Diagramas).
 
-      (W/g) dv/dt = W - beta*v,   v(0) = 0
-            dx/dt = v,            x(0) = 0
-
-  con el metodo de Runge-Kutta de cuarto orden, y busca por biseccion el
-  valor de beta con el que el paracaidista llega al suelo a 8 km/h.
-  La solucion analitica se usa solo como referencia para medir el error.
-
-  El diseno sigue los diagramas de Nassi-Shneiderman de ../Diagramas:
-  cada modulo hace una sola tarea y se comunica solo por parametros.
-
-  Compilacion: fpc -O2 paracaidas.pas
+  Compilar: fpc -O2 paracaidas.pas
 }
 program Paracaidas;
 
 uses
   Math, SysUtils;
 
-{ ------------------------------------------------------------------------- }
-{ Constantes del modelo y del metodo                                        }
-{ ------------------------------------------------------------------------- }
+{ Los string son ShortString (hasta 255 caracteres). }
 
-{ Las constantes reales se declaran Double: sin el tipo, Free Pascal las
-  guarda como Extended (80 bits) y las expresiones que las usan se evaluan
-  con esa precision, distinta de la de C y Fortran. }
+{ ---------------------------------------------------------------- }
+{ Constantes                                                       }
+{ Se fuerzan a Double para calcular con la misma precision que C.  }
+{ ---------------------------------------------------------------- }
+
 const
-  G                = Double(9.81);             { gravedad (m/s^2)          }
-  FACTOR_KMH       = Double(3.6);              { 1 m/s = 3.6 km/h          }
-  V_OBJETIVO       = Double(8.0 / FACTOR_KMH); { aterrizaje (m/s)          }
-  TOLERANCIA_BETA  = Double(1.0E-9);           { ancho relativo de beta    }
-  TOLERANCIA_SUELO = Double(1.0E-12);          { distancia rel. al suelo   }
-  PASO_MAXIMO      = Double(0.01);             { paso maximo (s)           }
-  DIVISIONES_TAU   = Double(20.0);             { pasos por tau             }
-  TAUS_INICIALES   = Double(5.0);              { duracion de fase inicial  }
-  FILAS_TABLA      = 20;                       { intervalos de la tabla    }
-  HOLGURA_PASOS    = Double(1.0E-6);           { margen de redondeo, techo }
-  VALOR_MINIMO     = Double(0.001);            { menor dato (kg o m)       }
-  VALOR_MAXIMO     = Double(100000.0);         { mayor dato (kg o m)       }
+  G                = Double(9.81);   { gravedad (m/s^2)                      }
+  KMH_POR_MS       = Double(3.6);    { 1 m/s = 3.6 km/h                      }
+  V_OBJETIVO_KMH   = Double(8.0);    { velocidad de aterrizaje pedida (km/h) }
+  PASOS_POR_ESCALA = Double(20.0);   { pasos RK4 por escala de tiempo        }
+  TOLERANCIA_BETA  = Double(1.0E-9); { precision relativa de la biseccion    }
+  TOLERANCIA_SUELO = Double(1.0E-12);{ distancia relativa al suelo           }
+  DATO_MINIMO      = Double(0.001);  { menor masa (kg) o altura (m)          }
+  DATO_MAXIMO      = Double(100000); { mayor dato: 100 km es el borde de la  }
+                                     { atmosfera; arriba no hay aire         }
+  FILAS_TABLA      = 20;             { filas de cada tabla de resultados     }
+  TAUS_INICIO      = Double(5.0);    { duracion de la fase inicial, en tau   }
 
-{ ------------------------------------------------------------------------- }
-{ Entrada de datos                                                          }
-{ ------------------------------------------------------------------------- }
+{ ---------------------------------------------------------------- }
+{ Entrada de datos                                                 }
+{ ---------------------------------------------------------------- }
 
-{ Indica si el texto tiene la forma  [signo] digitos [. digitos]
-  [(e|E) [signo] digitos], con al menos un digito en la mantisa.
-  El texto termina en un espacio centinela: ningun recorrido lo pasa. }
-function EsNumeroDecimal(const texto: AnsiString): Boolean;
+{ Indica si el texto es un decimal simple: [-]digitos[.digitos]
+  (Free Pascal evalua "and" en cortocircuito: no se lee fuera del texto). }
+function EsNumero(const texto: string): Boolean;
 var
-  i, digitosMantisa, digitosExponente: Longint;
-  valido: Boolean;
+  i, enteros, decimales: Integer;
 begin
   i := 1;
-  digitosMantisa := 0;
-  digitosExponente := 0;
-
-  if texto[i] in ['+', '-'] then
+  enteros := 0;
+  decimales := 1;
+  if (i <= Length(texto)) and (texto[i] = '-') then
     i := i + 1;
-  while texto[i] in ['0'..'9'] do
+  while (i <= Length(texto)) and (texto[i] in ['0'..'9']) do
   begin
     i := i + 1;
-    digitosMantisa := digitosMantisa + 1;
+    enteros := enteros + 1;
   end;
-  if texto[i] = '.' then
+  if (i <= Length(texto)) and (texto[i] = '.') then
   begin
     i := i + 1;
-    while texto[i] in ['0'..'9'] do
+    decimales := 0;
+    while (i <= Length(texto)) and (texto[i] in ['0'..'9']) do
     begin
       i := i + 1;
-      digitosMantisa := digitosMantisa + 1;
+      decimales := decimales + 1;
     end;
   end;
-  valido := digitosMantisa > 0;
-
-  if valido and (texto[i] in ['e', 'E']) then
-  begin
-    i := i + 1;
-    if texto[i] in ['+', '-'] then
-      i := i + 1;
-    while texto[i] in ['0'..'9'] do
-    begin
-      i := i + 1;
-      digitosExponente := digitosExponente + 1;
-    end;
-    valido := digitosExponente > 0;
-  end;
-
-  EsNumeroDecimal := valido and (i = Length(texto));
+  EsNumero := (enteros > 0) and (decimales > 0) and (i > Length(texto));
 end;
 
-{ Muestra el mensaje y lee un numero real entre VALOR_MINIMO y VALOR_MAXIMO;
-  repite hasta que el usuario escriba uno valido. Termina el programa si se
-  acaba la entrada. }
-function LeerReal(const mensaje: string): Double;
+{ Pide un numero entre minimo y maximo; repite hasta recibir uno valido. }
+function LeerReal(const mensaje: string; minimo, maximo: Double): Double;
 var
-  linea, texto: AnsiString;
+  texto: string;
   valor: Double;
   codigo: Integer;
   valido: Boolean;
 begin
   valor := 0.0;
-  repeat
+  valido := False;
+  while not valido do
+  begin
     Write(mensaje);
-
     if EOF(Input) then
     begin
-      WriteLn;
-      WriteLn(StdErr, 'Error: la entrada termino antes de tiempo.');
+      WriteLn(StdErr, 'Error: no hay mas datos de entrada.');
       Halt(1);
     end;
-
-    ReadLn(linea);
-    texto := Trim(linea);
-
-    valido := False;
-    if EsNumeroDecimal(texto + ' ') then
+    ReadLn(texto);
+    texto := Trim(texto);
+    valido := EsNumero(texto);
+    if valido then
     begin
       Val(texto, valor, codigo);
-      valido := (codigo = 0) and (valor >= VALOR_MINIMO)
-                and (valor <= VALOR_MAXIMO);
+      valido := (codigo = 0) and (valor >= minimo) and (valor <= maximo);
     end;
     if not valido then
-      WriteLn('  Valor invalido: escriba un numero entre ', VALOR_MINIMO:0:3,
-              ' y ', VALOR_MAXIMO:0:0, '.');
-  until valido;
-
+      WriteLn('  Dato invalido: escriba un numero dentro del rango indicado.');
+  end;
   LeerReal := valor;
 end;
 
@@ -137,122 +105,119 @@ end;
 procedure LeerDatos(var masaParacaidista, masaEquipo, altura: Double);
 begin
   WriteLn('Datos del salto');
-  masaParacaidista := LeerReal('  Masa del paracaidista (kg) : ');
-  masaEquipo       := LeerReal('  Masa de la impedimenta (kg): ');
-  altura           := LeerReal('  Altura de salto (m)        : ');
+  masaParacaidista := LeerReal('  Peso del paracaidista (0.001 a 100000 kg): ',
+                               DATO_MINIMO, DATO_MAXIMO);
+  masaEquipo       := LeerReal('  Peso de la impedimenta    (0 a 100000 kg): ',
+                               0.0, DATO_MAXIMO);
+  altura           := LeerReal('  Altura de salto       (0.001 a 100000 m) : ',
+                               DATO_MINIMO, DATO_MAXIMO);
 end;
 
-{ ------------------------------------------------------------------------- }
-{ Modelo fisico                                                             }
-{ ------------------------------------------------------------------------- }
+{ ---------------------------------------------------------------- }
+{ Modelo fisico                                                    }
+{ ---------------------------------------------------------------- }
 
-{ Peso combinado W = (m_p + m_e) g, en newtons. }
+{ W = (m_p + m_e) * g, en newtons. }
 function CalcularPeso(masaParacaidista, masaEquipo: Double): Double;
 begin
   CalcularPeso := (masaParacaidista + masaEquipo) * G;
 end;
 
-{ Constante de tiempo tau = W / (beta g): en unos 5 tau la velocidad
-  alcanza practicamente la velocidad limite W / beta. }
+{ tau = W / (beta g): tiempo en que la velocidad se acerca a W/beta. }
 function ConstanteTiempo(peso, beta: Double): Double;
 begin
   ConstanteTiempo := peso / (beta * G);
 end;
 
-{ Paso de integracion: una fraccion de la constante de tiempo, para que
-  RK4 sea estable y preciso, sin pasar de PASO_MAXIMO. }
-function CalcularPaso(peso, beta: Double): Double;
+{ Velocidad al llegar al suelo sin paracaidas: sqrt(2 g H). }
+function VelocidadCaidaLibre(altura: Double): Double;
 begin
-  CalcularPaso := Min(PASO_MAXIMO, ConstanteTiempo(peso, beta) / DIVISIONES_TAU);
+  VelocidadCaidaLibre := Sqrt(2.0 * G * altura);
 end;
 
-{ f_v(t, v) = g - (beta g / W) v : la ley de Newton despejada para dv/dt.
-  El sistema es autonomo: f no depende explicitamente de t. }
-function DerivadaVelocidad(t, v, peso, beta: Double): Double;
+{ dv/dt = g - (beta g / W) v }
+function Aceleracion(v, peso, beta: Double): Double;
 begin
-  DerivadaVelocidad := G - (beta * G / peso) * v;
+  Aceleracion := G - (beta * G / peso) * v;
 end;
 
-{ f_x(t, v) = v : la distancia es la integral de la velocidad. }
-function DerivadaPosicion(t, v: Double): Double;
-begin
-  DerivadaPosicion := v;
-end;
+{ ---------------------------------------------------------------- }
+{ Solucion analitica (solo como referencia para medir el error)    }
+{ ---------------------------------------------------------------- }
 
-{ ------------------------------------------------------------------------- }
-{ Solucion analitica (forma 1), usada como referencia                       }
-{ ------------------------------------------------------------------------- }
-
-{ Exp devuelve Extended en Free Pascal: su resultado se guarda en un Double
-  para que el resto de la expresion se calcule en doble precision, como en
-  C y Fortran. }
-
-{ v(t) = (W/beta) (1 - e^(-beta g t / W)) }
-function VelocidadAnalitica(t, peso, beta: Double): Double;
+{ v(t) = (W/beta) (1 - e^(-t/tau)) }
+function VelocidadExacta(t, peso, beta: Double): Double;
 var
-  exponencial: Double;
-begin
-  exponencial := Exp(-beta * G * t / peso);
-  VelocidadAnalitica := (peso / beta) * (1.0 - exponencial);
-end;
-
-{ x(t) = (W/beta) (t + tau e^(-t/tau) - tau),  con tau = W / (beta g) }
-function DistanciaAnalitica(t, peso, beta: Double): Double;
-var
-  tau, exponencial: Double;
+  tau, e: Double;
 begin
   tau := ConstanteTiempo(peso, beta);
-  exponencial := Exp(-t / tau);
-  DistanciaAnalitica := (peso / beta) * (t + tau * exponencial - tau);
+  e := Exp(-t / tau);
+  VelocidadExacta := (peso / beta) * (1.0 - e);
 end;
 
-{ ------------------------------------------------------------------------- }
-{ Solucion numerica (forma 2): Runge-Kutta de cuarto orden                  }
-{ ------------------------------------------------------------------------- }
+{ x(t) = (W/beta) (t + tau e^(-t/tau) - tau) }
+function DistanciaExacta(t, peso, beta: Double): Double;
+var
+  tau, e: Double;
+begin
+  tau := ConstanteTiempo(peso, beta);
+  e := Exp(-t / tau);
+  DistanciaExacta := (peso / beta) * (t + tau * e - tau);
+end;
 
-{ Avanza un paso h del sistema (x, v) desde el instante t.
-  kNv son los incrementos de la velocidad y kNx los de la posicion. }
-procedure PasoRK4(t, h, peso, beta: Double; var x, v: Double);
+{ ---------------------------------------------------------------- }
+{ Solucion numerica: Runge-Kutta de cuarto orden                   }
+{ ---------------------------------------------------------------- }
+
+{ Paso h: 1/20 de la escala de tiempo mas corta del salto
+  (tau, o el tiempo de caida libre sqrt(2H/g)). }
+function CalcularPaso(peso, beta, altura: Double): Double;
+var
+  tCaidaLibre: Double;
+begin
+  tCaidaLibre := Sqrt(2.0 * altura / G);
+  CalcularPaso := Min(ConstanteTiempo(peso, beta), tCaidaLibre) / PASOS_POR_ESCALA;
+end;
+
+{ Un paso RK4 del sistema dx/dt = v, dv/dt = Aceleracion(v). }
+procedure PasoRK4(h, peso, beta: Double; var x, v: Double);
 var
   k1v, k1x, k2v, k2x, k3v, k3x, k4v, k4x: Double;
 begin
-  k1v := h * DerivadaVelocidad(t,           v,             peso, beta);
-  k1x := h * DerivadaPosicion (t,           v);
-  k2v := h * DerivadaVelocidad(t + h / 2.0, v + k1v / 2.0, peso, beta);
-  k2x := h * DerivadaPosicion (t + h / 2.0, v + k1v / 2.0);
-  k3v := h * DerivadaVelocidad(t + h / 2.0, v + k2v / 2.0, peso, beta);
-  k3x := h * DerivadaPosicion (t + h / 2.0, v + k2v / 2.0);
-  k4v := h * DerivadaVelocidad(t + h,       v + k3v,       peso, beta);
-  k4x := h * DerivadaPosicion (t + h,       v + k3v);
+  k1v := h * Aceleracion(v,             peso, beta);
+  k1x := h * v;
+  k2v := h * Aceleracion(v + k1v / 2.0, peso, beta);
+  k2x := h * (v + k1v / 2.0);
+  k3v := h * Aceleracion(v + k2v / 2.0, peso, beta);
+  k3x := h * (v + k2v / 2.0);
+  k4v := h * Aceleracion(v + k3v,       peso, beta);
+  k4x := h * (v + k3v);
 
   x := x + (k1x + 2.0 * k2x + 2.0 * k3x + k4x) / 6.0;
   v := v + (k1v + 2.0 * k2v + 2.0 * k3v + k4v) / 6.0;
 end;
 
-{ Simula la caida desde el reposo hasta recorrer la altura H y devuelve el
-  instante y la velocidad del aterrizaje. El ultimo paso termina mas alla
-  del suelo (x >= H): se repite desde el punto anterior con un paso s mas
-  corto, que se corrige con el metodo de Newton (dx/ds = v) hasta que el
-  paso termina en x = H. Como x crece y es convexa, s baja hacia la raiz. }
+{ Integra desde el reposo hasta tocar el suelo (x = H).
+  El ultimo paso se pasa del suelo: se repite desde el punto anterior con
+  un paso s mas corto, corregido con el metodo de Newton (dx/ds = v)
+  hasta que termina en x = H. }
 procedure SimularCaida(peso, beta, altura: Double;
                        var tAterrizaje, vAterrizaje: Double);
 var
-  h, t, x, v, tAnterior, xAnterior, vAnterior, s: Double;
+  h, t, x, v, xAnterior, vAnterior, s: Double;
 begin
-  h := CalcularPaso(peso, beta);
+  h := CalcularPaso(peso, beta, altura);
   t := 0.0;
   x := 0.0;
   v := 0.0;
-  tAnterior := 0.0;
   xAnterior := 0.0;
   vAnterior := 0.0;
 
   while x < altura do
   begin
-    tAnterior := t;
     xAnterior := x;
     vAnterior := v;
-    PasoRK4(t, h, peso, beta, x, v);
+    PasoRK4(h, peso, beta, x, v);
     t := t + h;
   end;
 
@@ -262,95 +227,72 @@ begin
     s := s - (x - altura) / v;
     x := xAnterior;
     v := vAnterior;
-    PasoRK4(tAnterior, s, peso, beta, x, v);
+    PasoRK4(s, peso, beta, x, v);
   end;
 
-  tAterrizaje := tAnterior + s;
+  tAterrizaje := t - h + s;
   vAterrizaje := v;
 end;
 
-{ ------------------------------------------------------------------------- }
-{ Tecnica computacional: busqueda de beta por biseccion                     }
-{ ------------------------------------------------------------------------- }
+{ ---------------------------------------------------------------- }
+{ Busqueda de beta por biseccion                                   }
+{ ---------------------------------------------------------------- }
 
-{ Devuelve el beta con el que la velocidad de aterrizaje es vObjetivo.
-  Esa velocidad decrece al crecer beta y nunca supera la velocidad limite
-  W/beta (ahi la aceleracion se anula), asi que con beta = W/vObjetivo se
-  aterriza mas lento que vObjetivo: la raiz esta en [0, W/vObjetivo].
-  Se biseca ese intervalo hasta que su ancho relativo es menor que
-  TOLERANCIA_BETA. Requiere que en caida libre se llegue a mas de vObjetivo. }
+{ Beta con el que se aterriza a vObjetivo.
+  La velocidad nunca supera W/beta, asi que la raiz esta en [0, W/vObjetivo].
+  Requiere VelocidadCaidaLibre(H) > vObjetivo (lo revisa el programa principal). }
 function BuscarBeta(peso, altura, vObjetivo: Double): Double;
 var
   betaInf, betaSup, betaMedio, tAterrizaje, vAterrizaje: Double;
 begin
   betaInf := 0.0;
   betaSup := peso / vObjetivo;
+  betaMedio := betaSup / 2.0;
 
-  { Conservar la mitad del intervalo donde cambia el signo. }
   while betaSup - betaInf > TOLERANCIA_BETA * betaSup do
   begin
     betaMedio := (betaInf + betaSup) / 2.0;
     SimularCaida(peso, betaMedio, altura, tAterrizaje, vAterrizaje);
     if vAterrizaje > vObjetivo then
-      betaInf := betaMedio
+      betaInf := betaMedio    { frena poco: hace falta mas beta }
     else
-      betaSup := betaMedio;
+      betaSup := betaMedio;   { frena de mas: hace falta menos  }
   end;
-
-  BuscarBeta := (betaInf + betaSup) / 2.0;
+  BuscarBeta := betaMedio;
 end;
 
-{ ------------------------------------------------------------------------- }
-{ Salida de resultados                                                      }
-{ ------------------------------------------------------------------------- }
+{ ---------------------------------------------------------------- }
+{ Salida de resultados                                             }
+{ ---------------------------------------------------------------- }
 
-{ Resumen del salto con el beta encontrado. }
 procedure ImprimirResultados(peso, beta, tAterrizaje, vAterrizaje: Double);
-var
-  vLimite: Double;
 begin
-  vLimite := peso / beta;
-
   WriteLn;
   WriteLn('Resultados');
-  WriteLn('  Peso combinado W              : ', peso:12:4, ' N');
-  WriteLn('  Velocidad objetivo            : ', V_OBJETIVO:12:4, ' m/s (',
-          (V_OBJETIVO * FACTOR_KMH):0:4, ' km/h)');
-  WriteLn('  Constante del paracaidas beta : ', beta:12:4, ' N*s/m');
-  WriteLn('  Velocidad limite W/beta       : ', vLimite:12:4, ' m/s (',
-          (vLimite * FACTOR_KMH):0:4, ' km/h)');
-  WriteLn('  Tiempo de caida               : ', tAterrizaje:12:4, ' s');
-  WriteLn('  Velocidad de aterrizaje (RK4) : ', vAterrizaje:12:4, ' m/s (',
-          (vAterrizaje * FACTOR_KMH):0:4, ' km/h)');
+  WriteLn('  Peso combinado W          : ', peso:12:4, ' N');
+  WriteLn('  Constante beta            : ', beta:12:4, ' kg/s');
+  WriteLn('  Velocidad limite W/beta   : ', (peso / beta):12:4, ' m/s');
+  WriteLn('  Tiempo de caida           : ', tAterrizaje:12:4, ' s');
+  WriteLn('  Velocidad de aterrizaje   : ', vAterrizaje:12:4, ' m/s (',
+          (vAterrizaje * KMH_POR_MS):0:4, ' km/h)');
 end;
 
-{ Una fila de la tabla: valores RK4, valores exactos y errores absolutos. }
+{ Una fila: tiempo, v y x por RK4 junto a los valores exactos. }
 procedure ImprimirFila(t, x, v, peso, beta: Double);
-var
-  vExacta, xExacta: Double;
 begin
-  vExacta := VelocidadAnalitica(t, peso, beta);
-  xExacta := DistanciaAnalitica(t, peso, beta);
-
-  WriteLn(t:10:3, v:12:6, vExacta:12:6,
-          FloatToStrF(Abs(v - vExacta), ffExponent, 3, 2):10,
-          x:12:4, xExacta:12:4,
-          FloatToStrF(Abs(x - xExacta), ffExponent, 3, 2):10);
+  WriteLn(t:10:3, v:12:6, VelocidadExacta(t, peso, beta):12:6,
+          x:14:4, DistanciaExacta(t, peso, beta):14:4);
 end;
 
-{ Compara RK4 con la solucion analitica desde el salto (t = 0) hasta tFinal,
-  en FILAS_TABLA intervalos iguales. Cada intervalo se recorre con varios
-  pasos RK4, ninguno mayor que el paso usado en la simulacion. HOLGURA_PASOS
-  evita que el redondeo agregue un paso cuando el cociente es entero.
-  Los contadores son Longint porque en el modo por defecto de Free Pascal
-  Integer es de 16 bits (hasta 32767): una caida larga necesita mas pasos. }
-procedure ImprimirTabla(const titulo: string; peso, beta, tFinal: Double);
+{ Tabla de 0 a tFinal: RK4 contra la solucion analitica.
+  Los contadores son Longint: en Free Pascal, Integer llega solo a 32767. }
+procedure ImprimirTabla(const titulo: string; peso, beta, altura, tFinal: Double);
 var
   intervalo, h, t, x, v: Double;
   pasosPorFila, fila, paso: Longint;
 begin
   intervalo := tFinal / FILAS_TABLA;
-  pasosPorFila := Ceil(intervalo / CalcularPaso(peso, beta) - HOLGURA_PASOS);
+  pasosPorFila := Ceil(intervalo / CalcularPaso(peso, beta, altura));
   h := intervalo / pasosPorFila;
   t := 0.0;
   x := 0.0;
@@ -358,61 +300,51 @@ begin
 
   WriteLn;
   WriteLn(titulo);
-  WriteLn('t (s)':10, 'v RK4':12, 'v exacta':12, 'error':10,
-          'x RK4':12, 'x exacta':12, 'error':10);
-  WriteLn('':10, '(m/s)':12, '(m/s)':12, '':10, '(m)':12, '(m)':12, '':10);
-
+  WriteLn('t (s)':10, 'v RK4':12, 'v exacta':12, 'x RK4':14, 'x exacta':14);
   ImprimirFila(t, x, v, peso, beta);
   for fila := 1 to FILAS_TABLA do
   begin
     for paso := 1 to pasosPorFila do
-    begin
-      PasoRK4(t, h, peso, beta, x, v);
-      t := t + h;
-    end;
+      PasoRK4(h, peso, beta, x, v);
+    t := fila * intervalo;
     ImprimirFila(t, x, v, peso, beta);
   end;
 end;
 
-{ ------------------------------------------------------------------------- }
-{ Programa principal                                                        }
-{ ------------------------------------------------------------------------- }
+{ ---------------------------------------------------------------- }
+{ Programa principal                                               }
+{ ---------------------------------------------------------------- }
 
 var
   masaParacaidista, masaEquipo, altura: Double;
-  peso, vCaidaLibre, beta, tAterrizaje, vAterrizaje, tInicial: Double;
+  peso, vObjetivo, vCaidaLibre, beta, tAterrizaje, vAterrizaje, tInicio: Double;
 
 begin
-  { Aritmetica IEEE, como en C y Fortran: un desborde da +Inf en lugar de
-    detener el programa con una excepcion (por ejemplo, al leer 1e400). }
-  SetExceptionMask([exInvalidOp, exDenormalized, exZeroDivide, exOverflow,
-                    exUnderflow, exPrecision]);
-
-  WriteLn('Caida amortiguada de un paracaidista: RK4 + biseccion');
+  WriteLn('Caida amortiguada de un paracaidista (Pascal)');
   WriteLn;
-
   LeerDatos(masaParacaidista, masaEquipo, altura);
-  peso := CalcularPeso(masaParacaidista, masaEquipo);
-  vCaidaLibre := Sqrt(2.0 * G * altura);
 
-  if vCaidaLibre <= V_OBJETIVO then
+  peso := CalcularPeso(masaParacaidista, masaEquipo);
+  vObjetivo := V_OBJETIVO_KMH / KMH_POR_MS;
+  vCaidaLibre := VelocidadCaidaLibre(altura);
+
+  if vCaidaLibre <= vObjetivo then
   begin
     WriteLn;
-    WriteLn('Desde ', altura:0:4, ' m se llega al suelo a ',
-            (vCaidaLibre * FACTOR_KMH):0:4, ' km/h aun en caida libre:');
-    WriteLn('no hace falta paracaidas para aterrizar a ',
-            (V_OBJETIVO * FACTOR_KMH):0:1, ' km/h.');
+    WriteLn('En caida libre se llega a ', (vCaidaLibre * KMH_POR_MS):0:4,
+            ' km/h: no hace falta paracaidas.');
   end
   else
   begin
-    beta := BuscarBeta(peso, altura, V_OBJETIVO);
+    beta := BuscarBeta(peso, altura, vObjetivo);
     SimularCaida(peso, beta, altura, tAterrizaje, vAterrizaje);
     ImprimirResultados(peso, beta, tAterrizaje, vAterrizaje);
 
-    tInicial := Min(TAUS_INICIALES * ConstanteTiempo(peso, beta), tAterrizaje);
-    ImprimirTabla('RK4 contra solucion analitica: fase inicial (5 tau)',
-                  peso, beta, tInicial);
-    ImprimirTabla('RK4 contra solucion analitica: caida completa',
-                  peso, beta, tAterrizaje);
+    tInicio := TAUS_INICIO * ConstanteTiempo(peso, beta);
+    if tInicio < tAterrizaje then
+      ImprimirTabla('Fase inicial (5 tau): RK4 contra solucion exacta',
+                    peso, beta, altura, tInicio);
+    ImprimirTabla('Caida completa: RK4 contra solucion exacta',
+                  peso, beta, altura, tAterrizaje);
   end;
 end.
