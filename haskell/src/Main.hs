@@ -4,6 +4,7 @@ module Main (main) where
 
 import Control.Monad (when)
 import Data.Char (isDigit, isSpace)
+import Data.List (dropWhileEnd)
 import System.Exit (die)
 import System.IO (hFlush, isEOF, stdout)
 import Text.Printf (printf)
@@ -43,7 +44,7 @@ interpretar minimo maximo linea
   | esNumero texto && valor >= minimo && valor <= maximo = Just valor
   | otherwise = Nothing
   where
-    texto = reverse (dropWhile isSpace (reverse (dropWhile isSpace linea)))
+    texto = dropWhileEnd isSpace (dropWhile isSpace linea)
     valor = read texto -- solo se evalúa si esNumero texto (evaluación perezosa)
 
 -- | Pide un número entre mínimo y máximo; repite hasta recibir uno válido.
