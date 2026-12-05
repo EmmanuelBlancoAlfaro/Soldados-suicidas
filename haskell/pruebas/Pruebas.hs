@@ -1,7 +1,5 @@
--- | Pruebas de la versión en Haskell.
---
--- No usa bibliotecas externas: cada prueba es un nombre y un valor Bool.
--- Se ejecuta con:  make test-haskell
+-- | Pruebas de la versión en Haskell (sin bibliotecas externas).
+-- Cada prueba es un nombre y un Bool. Ejecutar con:  make test-haskell
 module Main (main) where
 
 import System.Exit (exitFailure, exitSuccess)
@@ -10,98 +8,83 @@ import Fisica
 import RungeKutta
 import Simulacion
 
--- | Una prueba: su nombre y si se cumplió.
 type Prueba = (String, Bool)
 
--- | ¿Son dos números iguales con una tolerancia dada?
+-- | ¿Son iguales dos números, con la tolerancia dada?
 casiIgual :: Double -> Double -> Double -> Bool
 casiIgual tolerancia esperado obtenido = abs (esperado - obtenido) < tolerancia
 
--- | Datos del caso del enunciado: 80 kg + 50 kg.
-pesoEnunciado :: Double
-pesoEnunciado = pesoTotal 80 50
+-- | Caso del enunciado: 80 kg + 50 kg desde 1500 m.
+pesoCaso :: Double
+pesoCaso = pesoTotal 80 50
 
--- | Compara Runge-Kutta con la solución exacta a los 20 s.
-coincideConExacta :: Double -> Double -> Bool
-coincideConExacta beta tolerancia =
-  casiIgual tolerancia (velocidadExacta beta pesoEnunciado t) (velocidad estado)
-    && casiIgual tolerancia (distanciaExacta beta pesoEnunciado t) (distancia estado)
+betaCaso :: Double
+betaCaso = buscarBeta pesoCaso 1500 velocidadObjetivo
+
+-- | Velocidad de aterrizaje en km/h para un salto dado.
+aterrizajeKmh :: Double -> Double -> Double -> Double
+aterrizajeKmh peso beta altura = snd (simularCaida peso beta altura) * kmhPorMs
+
+-- | Velocidad de aterrizaje (km/h) con el beta que encuentra el programa.
+kmhConBetaBuscado :: Double -> Double -> Double -> Double
+kmhConBetaBuscado mp me altura = aterrizajeKmh peso (buscarBeta peso altura velocidadObjetivo) altura
   where
-    estado = estadoEnTiempo beta pesoEnunciado 20
-    t = tiempo estado
-
--- | Beta encontrado para el caso del enunciado (80 kg + 50 kg desde 1500 m).
--- Se calcula una sola vez y lo comparten varias pruebas.
-betaEnunciado :: Double
-betaEnunciado = buscarBeta pesoEnunciado 1500 velocidadObjetivo
+    peso = pesoTotal mp me
 
 pruebasFisica :: [Prueba]
 pruebasFisica =
-  [ ("pesoTotal 80 50 = 1275.3 N", casiIgual 1e-9 1275.3 pesoEnunciado)
-  , ("8 km/h = 2.2222 m/s", casiIgual 1e-4 2.2222 (kmhAMs 8))
-  , ("msAKmh deshace kmhAMs", casiIgual 1e-12 8 (msAKmh (kmhAMs 8)))
-  , ("en reposo solo actúa la gravedad", derivadas 500 pesoEnunciado 0 [0, 0] == [0, gravedad])
-  , ("a velocidad límite W/beta la aceleración es 0",
-      casiIgual 1e-9 0 (derivadas 500 pesoEnunciado 0 [0, pesoEnunciado / 500] !! 1))
-  , ("velocidad exacta en t = 0 es 0", casiIgual 1e-12 0 (velocidadExacta 500 pesoEnunciado 0))
-  , ("distancia exacta en t = 0 es 0", casiIgual 1e-9 0 (distanciaExacta 500 pesoEnunciado 0))
-  , ("velocidad exacta tiende a W/beta",
-      casiIgual 1e-9 (pesoEnunciado / 500) (velocidadExacta 500 pesoEnunciado 100))
+  [ ("pesoTotal 80 50 = 1275.3 N", casiIgual 1e-9 1275.3 pesoCaso)
+  , ("8 km/h = 2.2222 m/s", casiIgual 1e-4 2.2222 velocidadObjetivo)
+  , ("en reposo la aceleracion es g", aceleracion pesoCaso 500 0 == gravedad)
+  , ("a la velocidad limite W/beta la aceleracion es 0",
+      casiIgual 1e-9 0 (aceleracion pesoCaso 500 (pesoCaso / 500)))
+  , ("v exacta en t = 0 es 0", velocidadExacta pesoCaso 500 0 == 0)
+  , ("x exacta en t = 0 es 0", casiIgual 1e-12 0 (distanciaExacta pesoCaso 500 0))
+  , ("v exacta tiende a W/beta", casiIgual 1e-9 (pesoCaso / 500) (velocidadExacta pesoCaso 500 100))
+  , ("caida libre desde 0.1 m: menos de 8 km/h", velocidadCaidaLibre 0.1 < velocidadObjetivo)
+  , ("caida libre desde 1500 m: mas de 8 km/h", velocidadCaidaLibre 1500 > velocidadObjetivo)
   ]
 
 pruebasRungeKutta :: [Prueba]
 pruebasRungeKutta =
-  [ ("sumarVectores", sumarVectores [1, 2] [3, 4] == [4, 6])
-  , ("escalarVector", escalarVector 2 [1, 2] == [2, 4])
-  , ("pasoRK4 avanza el tiempo en h", fst (pasoRK4 (\_ w -> w) 0.1 (0, [1])) == 0.1)
-    -- Con y' = y, y(0) = 1 y h = 0.1, un paso de RK4 da 1.1051708333...
-    -- (el valor exacto es e^0.1 = 1.1051709180...).
+  [ ("sumar", sumar (1, 2) (3, 4) == (4, 6))
+  , ("escalar", escalar 2 (1, 2) == (2, 4))
+    -- Con y' = y, y(0) = 1 y h = 0.1, un paso RK4 da 1.10517083333...
   , ("pasoRK4 con y' = y da el valor conocido",
-      casiIgual 1e-12 1.1051708333333333 (head (snd (pasoRK4 (\_ w -> w) 0.1 (0, [1])))))
-  , ("RK4 = solución exacta con beta = 10 (error < 1e-6)", coincideConExacta 10 1e-6)
-  , ("RK4 = solución exacta con beta = 574 (error < 1e-4)", coincideConExacta 574 1e-4)
+      casiIgual 1e-12 1.1051708333333333 (fst (pasoRK4 id 0.1 (1, 1))))
   ]
 
 pruebasSimulacion :: [Prueba]
 pruebasSimulacion =
-  [ ("la trayectoria empieza en reposo", head (trayectoria 500 pesoEnunciado) == estadoInicial)
-  , ("cada paso avanza h segundos",
-      casiIgual 1e-12 pasoTiempo (tiempo (siguienteEstado 500 pesoEnunciado estadoInicial)))
-  , ("estadoEnTiempo 10 está en t = 10", casiIgual 1e-9 10 (tiempo (estadoEnTiempo 500 pesoEnunciado 10)))
-  , ("la distancia nunca disminuye", siempreCrece (map distancia (take 1000 (trayectoria 500 pesoEnunciado))))
-  , ("al aterrizar ya se recorrió la altura, sin pasarse más de un paso",
-      let x = distancia (aterrizaje 500 pesoEnunciado 1500)
-       in x >= 1500 && x < 1501)
-  , ("más beta, aterrizaje más lento",
-      velocidadAterrizaje 100 pesoEnunciado 1500 > velocidadAterrizaje 500 pesoEnunciado 1500)
-  , ("acotarBeta da un beta que ya frena lo suficiente",
-      velocidadAterrizaje (acotarBeta pesoEnunciado 1500 velocidadObjetivo 1) pesoEnunciado 1500
-        <= velocidadObjetivo)
-  , ("beta del enunciado = 573.885 kg/s", casiIgual 0.01 573.885 betaEnunciado)
-  , ("con ese beta se aterriza a 8 km/h",
-      casiIgual 0.01 8 (msAKmh (velocidadAterrizaje betaEnunciado pesoEnunciado 1500)))
-  , ("otro caso (60 + 20 kg desde 800 m) también aterriza a 8 km/h",
-      let peso = pesoTotal 60 20
-          beta = buscarBeta peso 800 velocidadObjetivo
-       in casiIgual 0.01 8 (msAKmh (velocidadAterrizaje beta peso 800)))
-  , ("altura muy baja (0.1 m): casi no hace falta frenar",
-      buscarBeta pesoEnunciado 0.1 velocidadObjetivo < 1)
+  [ ("paso = tau/20 en un salto alto",
+      casiIgual 1e-12 (constanteTiempo pesoCaso 500 / 20) (calcularPaso pesoCaso 500 1500))
+  , ("paso = caida libre/20 con beta muy pequeno",
+      casiIgual 1e-12 (sqrt (2 * 1500 / gravedad) / 20) (calcularPaso pesoCaso 0.001 1500))
+  , ("RK4 coincide con la solucion exacta (error < 1e-6)",
+      all (\(t, (x, v)) -> casiIgual 1e-6 (velocidadExacta pesoCaso 500 t) v
+                        && casiIgual 1e-6 (distanciaExacta pesoCaso 500 t) x)
+          (muestrear pesoCaso 500 1500 20 20))
+  , ("el aterrizaje ocurre justo en x = H (1500 m)",
+      casiIgual 1e-6 1500 (distanciaExacta pesoCaso 500 (fst (simularCaida pesoCaso 500 1500))))
+  , ("el aterrizaje ocurre justo en x = H (0.3 m, aun acelerando)",
+      casiIgual 1e-9 0.3 (distanciaExacta pesoCaso 10 (fst (simularCaida pesoCaso 10 0.3))))
+  , ("mas beta, aterrizaje mas lento", aterrizajeKmh pesoCaso 100 1500 > aterrizajeKmh pesoCaso 500 1500)
+  , ("beta del enunciado = 573.885 kg/s", casiIgual 1e-3 573.885 betaCaso)
+  , ("con ese beta se aterriza a 8 km/h", casiIgual 1e-4 8 (aterrizajeKmh pesoCaso betaCaso 1500))
+  , ("60 + 20 kg desde 800 m: 8 km/h", casiIgual 1e-4 8 (kmhConBetaBuscado 60 20 800))
+  , ("salto corto (5 m): 8 km/h", casiIgual 1e-4 8 (kmhConBetaBuscado 80 50 5))
+  , ("salto muy corto (0.5 m): 8 km/h", casiIgual 1e-4 8 (kmhConBetaBuscado 80 50 0.5))
+  , ("beta para 0.5 m = 390.1307 (valor de la solucion exacta)",
+      casiIgual 1e-3 390.1307 (buscarBeta pesoCaso 0.5 velocidadObjetivo))
   ]
 
--- | ¿Cada número es mayor o igual que el anterior?
-siempreCrece :: [Double] -> Bool
-siempreCrece xs = and (zipWith (<=) xs (drop 1 xs))
-
--- | Imprime el resultado de una prueba.
-mostrarPrueba :: Prueba -> IO ()
-mostrarPrueba (nombre, paso) =
-  putStrLn ((if paso then "[OK]    " else "[FALLA] ") ++ nombre)
+mostrar :: Prueba -> IO ()
+mostrar (nombre, paso) = putStrLn ((if paso then "[OK]    " else "[FALLA] ") ++ nombre)
 
 main :: IO ()
 main = do
   let pruebas = pruebasFisica ++ pruebasRungeKutta ++ pruebasSimulacion
       fallidas = length (filter (not . snd) pruebas)
-  mapM_ mostrarPrueba pruebas
-  putStrLn ""
-  putStrLn (show (length pruebas - fallidas) ++ " de " ++ show (length pruebas) ++ " pruebas pasaron.")
+  mapM_ mostrar pruebas
+  putStrLn ("\n" ++ show (length pruebas - fallidas) ++ " de " ++ show (length pruebas) ++ " pruebas pasaron.")
   if fallidas == 0 then exitSuccess else exitFailure

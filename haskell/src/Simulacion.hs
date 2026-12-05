@@ -1,101 +1,93 @@
--- | Simulación de la caída con Runge-Kutta y búsqueda de la constante beta.
---
+{-# LANGUAGE BangPatterns #-}
+
+-- | Simulación de la caída con RK4 y búsqueda de beta por bisección.
 -- Une el modelo físico (Fisica) con el método numérico (RungeKutta).
--- Todas son funciones puras.
 module Simulacion
-  ( pasoTiempo
-  , toleranciaBeta
-  , estadoInicial
-  , tiempo
-  , distancia
-  , velocidad
-  , siguienteEstado
-  , trayectoria
-  , aterrizaje
-  , velocidadAterrizaje
-  , estadoEnTiempo
-  , acotarBeta
-  , biseccion
+  ( toleranciaBeta
+  , toleranciaSuelo
+  , pasosPorEscala
+  , sistema
+  , calcularPaso
+  , simularCaida
   , buscarBeta
+  , muestrear
   ) where
 
-import Fisica (derivadas)
+import Fisica
 import RungeKutta (Estado, pasoRK4)
 
--- | Paso de tiempo h de Runge-Kutta (s).
-pasoTiempo :: Double
-pasoTiempo = 0.05
+-- | Pasos de RK4 por cada escala de tiempo del salto.
+pasosPorEscala :: Double
+pasosPorEscala = 20
 
--- | La búsqueda de beta termina cuando el intervalo mide menos que esto (kg/s).
+-- | Precisión relativa de la bisección.
 toleranciaBeta :: Double
-toleranciaBeta = 1e-6
+toleranciaBeta = 1e-9
 
--- | Al inicio (t = 0) el paracaidista está en reposo: x = 0, v = 0.
-estadoInicial :: Estado
-estadoInicial = (0, [0, 0])
+-- | Distancia relativa al suelo con la que termina la simulación.
+toleranciaSuelo :: Double
+toleranciaSuelo = 1e-12
 
--- | Tiempo de un estado (s).
-tiempo :: Estado -> Double
-tiempo (t, _) = t
+-- | El sistema f(x, v) = (dx/dt, dv/dt) = (v, aceleración).
+sistema :: Double -> Double -> Estado -> Estado
+sistema peso beta (_, v) = (v, aceleracion peso beta v)
 
--- | Distancia recorrida en un estado (m).
-distancia :: Estado -> Double
-distancia (_, w) = head w
-
--- | Velocidad en un estado (m/s).
-velocidad :: Estado -> Double
-velocidad (_, w) = w !! 1
-
--- | El estado un paso de tiempo después.
-siguienteEstado :: Double -> Double -> Estado -> Estado
-siguienteEstado beta peso = pasoRK4 (derivadas beta peso) pasoTiempo
-
--- | Todos los estados de la caída, uno por cada paso de tiempo.
--- Es una lista infinita: Haskell solo calcula los estados que se usan.
-trayectoria :: Double -> Double -> [Estado]
-trayectoria beta peso = iterate (siguienteEstado beta peso) estadoInicial
-
--- | Primer estado en que la distancia recorrida alcanza la altura del salto.
-aterrizaje :: Double -> Double -> Double -> Estado
-aterrizaje beta peso altura =
-  head (dropWhile noHaLlegado (trayectoria beta peso))
+-- | Paso h: 1/20 de la escala de tiempo más corta del salto
+-- (τ, o el tiempo de caída libre √(2H/g)).
+calcularPaso :: Double -> Double -> Double -> Double
+calcularPaso peso beta altura =
+  min (constanteTiempo peso beta) tCaidaLibre / pasosPorEscala
   where
-    noHaLlegado estado = distancia estado < altura
+    tCaidaLibre = sqrt (2 * altura / gravedad)
 
--- | Velocidad con la que el paracaidista llega al suelo (m/s).
-velocidadAterrizaje :: Double -> Double -> Double -> Double
-velocidadAterrizaje beta peso altura = velocidad (aterrizaje beta peso altura)
-
--- | Estado de la caída en el tiempo t (el paso más cercano a t).
-estadoEnTiempo :: Double -> Double -> Double -> Estado
-estadoEnTiempo beta peso t =
-  trayectoria beta peso !! round (t / pasoTiempo)
-
--- | Fase 1 de la búsqueda: duplica beta hasta que el paracaidista aterrice
--- a la velocidad objetivo o más lento. Devuelve ese beta (un límite superior).
-acotarBeta :: Double -> Double -> Double -> Double -> Double
-acotarBeta peso altura vObjetivo beta
-  | velocidadAterrizaje beta peso altura <= vObjetivo = beta
-  | otherwise = acotarBeta peso altura vObjetivo (2 * beta)
-
--- | Fase 2 de la búsqueda: parte el intervalo [betaMin, betaMax] a la mitad
--- hasta que mida menos que la tolerancia.
---
--- Devuelve betaMax porque siempre cumple: aterriza a vObjetivo o más lento.
-biseccion :: Double -> Double -> Double -> Double -> Double -> Double
-biseccion peso altura vObjetivo betaMin betaMax
-  | betaMax - betaMin < toleranciaBeta = betaMax
-  | velocidadAterrizaje betaMedio peso altura > vObjetivo =
-      biseccion peso altura vObjetivo betaMedio betaMax -- frena poco: beta más grande
-  | otherwise =
-      biseccion peso altura vObjetivo betaMin betaMedio -- frena de más: beta más chico
+-- | Integra desde el reposo hasta tocar el suelo y devuelve
+-- (tiempo de aterrizaje, velocidad de aterrizaje).
+-- El último paso se pasa del suelo: se repite desde el punto anterior con
+-- un paso s más corto, corregido con el método de Newton (dx/ds = v)
+-- hasta que termina en x = H.
+simularCaida :: Double -> Double -> Double -> (Double, Double)
+simularCaida peso beta altura = avanzar 0 (0, 0)
   where
-    betaMedio = (betaMin + betaMax) / 2
+    h = calcularPaso peso beta altura
+    paso = pasoRK4 (sistema peso beta)
 
--- | Encuentra la constante beta (kg/s) con la que un peso W, saltando desde
--- una altura dada, llega al suelo a la velocidad objetivo.
+    -- El "!" evalúa t en cada vuelta (evita acumular sumas pendientes).
+    avanzar !t anterior
+      | x < altura = avanzar (t + h) siguiente
+      | otherwise = acortar t anterior h siguiente
+      where
+        siguiente@(x, _) = paso h anterior
+
+    -- Newton: corrige s hasta que el paso desde "anterior" termina en el suelo.
+    acortar t anterior s (x, v)
+      | abs (x - altura) <= toleranciaSuelo * altura = (t + s, v)
+      | otherwise = acortar t anterior nuevo (paso nuevo anterior)
+      where
+        nuevo = s - (x - altura) / v
+
+-- | Beta con el que se aterriza a vObjetivo.
+-- La velocidad nunca supera W/β, así que la raíz está en [0, W/vObjetivo].
+-- Requiere velocidadCaidaLibre H > vObjetivo (lo revisa Main).
+-- Devuelve el último punto medio probado, igual que la versión imperativa.
 buscarBeta :: Double -> Double -> Double -> Double
-buscarBeta peso altura vObjetivo =
-  biseccion peso altura vObjetivo 0 betaMax
+buscarBeta peso altura vObjetivo = biseccion 0 betaSup (betaSup / 2)
   where
-    betaMax = acotarBeta peso altura vObjetivo 1
+    betaSup = peso / vObjetivo
+    biseccion betaInf sup medio
+      | sup - betaInf <= toleranciaBeta * sup = medio
+      | vAterrizaje > vObjetivo = biseccion nuevo sup nuevo     -- frena poco
+      | otherwise = biseccion betaInf nuevo nuevo               -- frena de más
+      where
+        nuevo = (betaInf + sup) / 2
+        (_, vAterrizaje) = simularCaida peso nuevo altura
+
+-- | Estados (t, (x, v)) de 0 a tFinal en n intervalos iguales, para la tabla.
+-- Cada intervalo se recorre con varios pasos RK4 no mayores que el de la simulación.
+muestrear :: Double -> Double -> Double -> Double -> Int -> [(Double, Estado)]
+muestrear peso beta altura tFinal n = zip tiempos (take (n + 1) (iterate avanzarFila (0, 0)))
+  where
+    intervalo = tFinal / fromIntegral n
+    pasosPorFila = ceiling (intervalo / calcularPaso peso beta altura) :: Int
+    h = intervalo / fromIntegral pasosPorFila
+    avanzarFila estado = iterate (pasoRK4 (sistema peso beta) h) estado !! pasosPorFila
+    tiempos = [fromIntegral fila * intervalo | fila <- [0 .. n]]

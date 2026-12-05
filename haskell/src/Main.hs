@@ -1,105 +1,110 @@
--- | Programa principal: pide los datos al usuario, busca la constante beta
--- y muestra los resultados.
---
--- Es el único módulo que hace entrada/salida. Los cálculos están en los
--- módulos Fisica, RungeKutta y Simulacion.
+-- | Programa principal: lee los datos, busca beta y muestra los resultados.
+-- Es el único módulo con entrada/salida; los cálculos son funciones puras.
 module Main (main) where
 
-import Data.Char (isSpace)
+import Control.Monad (when)
+import Data.Char (isDigit, isSpace)
 import System.Exit (die)
-import System.IO (hFlush, hSetEncoding, isEOF, stdout, utf8)
+import System.IO (hFlush, isEOF, stdout)
 import Text.Printf (printf)
 
 import Fisica
 import RungeKutta (Estado)
 import Simulacion
 
--- | Tiempos (s) en los que se muestra una fila de la tabla. Hay varios en el
--- primer segundo, donde la velocidad cambia rápido, y luego cada vez más
--- separados, porque la velocidad ya casi no cambia.
-tiemposMuestra :: [Double]
-tiemposMuestra =
-  [0, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000]
+-- | Filas de cada tabla y duración de la fase inicial (en τ).
+filasTabla :: Int
+filasTabla = 20
 
--- | Convierte un texto en un número mayor que 0, si se puede.
--- Ejemplos: "80" -> Just 80.0 ; "-3" -> Nothing ; "abc" -> Nothing
--- También rechaza "Infinity": con una altura infinita nunca se llegaría al suelo.
-interpretarPositivo :: String -> Maybe Double
-interpretarPositivo texto =
-  case reads texto of
-    [(numero, resto)]
-      | all isSpace resto && numero > 0 && not (isInfinite numero) -> Just numero
-    _ -> Nothing
+tausInicio :: Double
+tausInicio = 5
 
--- | Muestra un mensaje y lee un número mayor que 0.
--- Si el dato no es válido, avisa y lo vuelve a pedir.
-leerPositivo :: String -> IO Double
-leerPositivo mensaje = do
+-- | Rango de los datos. 100 km es el borde de la atmósfera: arriba no hay aire que frene.
+datoMinimo, datoMaximo :: Double
+datoMinimo = 0.001
+datoMaximo = 100000
+
+-- | ¿Es el texto un decimal simple: [-]dígitos[.dígitos]?
+esNumero :: String -> Bool
+esNumero texto = not (null enteros) && decimalesValidos
+  where
+    sinSigno = case texto of
+      ('-' : resto) -> resto
+      _ -> texto
+    (enteros, despues) = span isDigit sinSigno
+    decimalesValidos = case despues of
+      "" -> True
+      ('.' : decimales) -> not (null decimales) && all isDigit decimales
+      _ -> False
+
+-- | Convierte una línea en un número dentro de [mínimo, máximo], si se puede.
+interpretar :: Double -> Double -> String -> Maybe Double
+interpretar minimo maximo linea
+  | esNumero texto && valor >= minimo && valor <= maximo = Just valor
+  | otherwise = Nothing
+  where
+    texto = reverse (dropWhile isSpace (reverse (dropWhile isSpace linea)))
+    valor = read texto -- solo se evalúa si esNumero texto (evaluación perezosa)
+
+-- | Pide un número entre mínimo y máximo; repite hasta recibir uno válido.
+leerReal :: String -> Double -> Double -> IO Double
+leerReal mensaje minimo maximo = do
   putStr mensaje
   hFlush stdout
   sinDatos <- isEOF
   if sinDatos
-    then die "\nNo hay más datos de entrada."
+    then die "\nError: no hay mas datos de entrada."
     else do
       linea <- getLine
-      case interpretarPositivo linea of
+      case interpretar minimo maximo linea of
         Just numero -> return numero
         Nothing -> do
-          putStrLn "  Dato inválido: escriba un número mayor que 0."
-          leerPositivo mensaje
+          putStrLn "  Dato invalido: escriba un numero dentro del rango indicado."
+          leerReal mensaje minimo maximo
 
--- | Líneas con el resumen de resultados.
-resumen :: Double -> Double -> Double -> [String]
-resumen peso altura beta =
+-- | Líneas del resumen de resultados.
+resultados :: Double -> Double -> Double -> Double -> [String]
+resultados peso beta tAterrizaje vAterrizaje =
   [ ""
-  , "RESULTADOS"
-  , printf "  Peso total W .................. %.3f N" peso
-  , printf "  Constante beta encontrada ..... %.3f kg/s" beta
-  , printf "  Tiempo de caída ............... %.2f s" (tiempo final)
-  , printf "  Velocidad de aterrizaje ....... %.4f m/s (%.2f km/h)"
-      (velocidad final) (msAKmh (velocidad final))
-  , printf "  Velocidad límite W/beta ....... %.4f m/s" (peso / beta)
+  , "Resultados"
+  , printf "  Peso combinado W          : %12.4f N" peso
+  , printf "  Constante beta            : %12.4f kg/s" beta
+  , printf "  Velocidad limite W/beta   : %12.4f m/s" (peso / beta)
+  , printf "  Tiempo de caida           : %12.4f s" tAterrizaje
+  , printf "  Velocidad de aterrizaje   : %12.4f m/s (%.4f km/h)" vAterrizaje (vAterrizaje * kmhPorMs)
   ]
-  where
-    final = aterrizaje beta peso altura
 
--- | Una fila de la tabla: tiempo, velocidad y distancia por Runge-Kutta y exactas.
-filaTabla :: Double -> Double -> Estado -> String
-filaTabla peso beta estado =
-  printf "%10.2f %13.4f %13.4f %12.3f %12.3f"
-    t (velocidad estado) (velocidadExacta beta peso t)
-    (distancia estado) (distanciaExacta beta peso t)
-  where
-    t = tiempo estado
+-- | Una fila: tiempo, v y x por RK4 junto a los valores exactos.
+fila :: Double -> Double -> (Double, Estado) -> String
+fila peso beta (t, (x, v)) =
+  printf "%10.3f%12.6f%12.6f%14.4f%14.4f"
+    t v (velocidadExacta peso beta t) x (distanciaExacta peso beta t)
 
--- | Líneas de la tabla: una fila por cada tiempo de muestra anterior al
--- aterrizaje, y al final la fila del aterrizaje.
-tabla :: Double -> Double -> Double -> [String]
-tabla peso altura beta =
-  [ ""
-  , "VELOCIDAD Y DISTANCIA EN EL TIEMPO (Runge-Kutta vs. solución exacta)"
-  , "     t (s)   v RK4 (m/s) v exacta(m/s)    x RK4 (m) x exacta (m)"
-  ]
-    ++ map (filaTabla peso beta) estadosMuestra
-    ++ [filaTabla peso beta final ++ "  <- aterrizaje"]
-  where
-    final = aterrizaje beta peso altura
-    tiempos = takeWhile (< tiempo final) tiemposMuestra
-    estadosMuestra = map (estadoEnTiempo beta peso) tiempos
+-- | Tabla de 0 a tFinal: RK4 contra la solución analítica.
+tabla :: String -> Double -> Double -> Double -> Double -> [String]
+tabla titulo peso beta altura tFinal =
+  ["", titulo, printf "%10s%12s%12s%14s%14s" "t (s)" "v RK4" "v exacta" "x RK4" "x exacta"]
+    ++ map (fila peso beta) (muestrear peso beta altura tFinal filasTabla)
 
 main :: IO ()
 main = do
-  hSetEncoding stdout utf8
-  putStrLn "=================================================="
-  putStrLn "  Caída amortiguada de un paracaidista (Haskell)"
-  putStrLn "=================================================="
-  masaParacaidista <- leerPositivo "Peso del paracaidista (kg): "
-  masaEquipo <- leerPositivo "Peso del equipo (kg): "
-  altura <- leerPositivo "Altura del salto (m): "
+  putStrLn "Caida amortiguada de un paracaidista (Haskell)\n"
+  putStrLn "Datos del salto"
+  masaParacaidista <- leerReal "  Peso del paracaidista (0.001 a 100000 kg): " datoMinimo datoMaximo
+  masaEquipo <- leerReal "  Peso de la impedimenta    (0 a 100000 kg): " 0 datoMaximo
+  altura <- leerReal "  Altura de salto       (0.001 a 100000 m) : " datoMinimo datoMaximo
 
   let peso = pesoTotal masaParacaidista masaEquipo
-      beta = buscarBeta peso altura velocidadObjetivo
+      vCaidaLibre = velocidadCaidaLibre altura
 
-  printf "\nBuscando beta para aterrizar a %.0f km/h...\n" (msAKmh velocidadObjetivo)
-  mapM_ putStrLn (resumen peso altura beta)
-  mapM_ putStrLn (tabla peso altura beta)
+  if vCaidaLibre <= velocidadObjetivo
+    then printf "\nEn caida libre se llega a %.4f km/h: no hace falta paracaidas.\n" (vCaidaLibre * kmhPorMs)
+    else do
+      let beta = buscarBeta peso altura velocidadObjetivo
+          (tAterrizaje, vAterrizaje) = simularCaida peso beta altura
+          tInicio = tausInicio * constanteTiempo peso beta
+      mapM_ putStrLn (resultados peso beta tAterrizaje vAterrizaje)
+      -- En saltos muy cortos la caída dura menos de 5τ: basta la tabla completa.
+      when (tInicio < tAterrizaje) $
+        mapM_ putStrLn (tabla "Fase inicial (5 tau): RK4 contra solucion exacta" peso beta altura tInicio)
+      mapM_ putStrLn (tabla "Caida completa: RK4 contra solucion exacta" peso beta altura tAterrizaje)

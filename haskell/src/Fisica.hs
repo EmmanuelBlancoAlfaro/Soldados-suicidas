@@ -1,16 +1,17 @@
--- | Modelo físico de la caída amortiguada de un paracaidista.
+-- | Modelo físico de la caída amortiguada.
 --
--- Contiene las constantes, las conversiones de unidades, las ecuaciones del
--- sistema y la solución exacta (analítica). Todas son funciones puras.
+-- > (W/g) dv/dt = W - beta*v      v(0) = 0
+-- >       dx/dt = v               x(0) = 0
 --
--- Unidades: segundos, metros, m/s, newtons. La constante beta está en kg/s.
+-- Unidades: s, m, m/s, N. La constante beta está en kg/s (= N·s/m).
 module Fisica
   ( gravedad
-  , pesoTotal
-  , kmhAMs
-  , msAKmh
+  , kmhPorMs
   , velocidadObjetivo
-  , derivadas
+  , pesoTotal
+  , velocidadCaidaLibre
+  , constanteTiempo
+  , aceleracion
   , velocidadExacta
   , distanciaExacta
   ) where
@@ -19,45 +20,38 @@ module Fisica
 gravedad :: Double
 gravedad = 9.81
 
--- | Peso total W (en newtons) a partir de las masas en kg del paracaidista
--- y de su equipo: W = (m_paracaidista + m_equipo) * g.
+-- | 1 m/s = 3.6 km/h.
+kmhPorMs :: Double
+kmhPorMs = 3.6
+
+-- | Velocidad de aterrizaje pedida: 8 km/h, en m/s.
+velocidadObjetivo :: Double
+velocidadObjetivo = 8 / kmhPorMs
+
+-- | W = (m_p + m_e) · g, en newtons.
 pesoTotal :: Double -> Double -> Double
 pesoTotal masaParacaidista masaEquipo = (masaParacaidista + masaEquipo) * gravedad
 
--- | Convierte km/h a m/s.
-kmhAMs :: Double -> Double
-kmhAMs kmh = kmh / 3.6
+-- | Velocidad al llegar al suelo sin paracaídas: √(2·g·H).
+velocidadCaidaLibre :: Double -> Double
+velocidadCaidaLibre altura = sqrt (2 * gravedad * altura)
 
--- | Convierte m/s a km/h.
-msAKmh :: Double -> Double
-msAKmh ms = ms * 3.6
+-- | τ = W / (β·g): tiempo en que la velocidad se acerca a W/β.
+constanteTiempo :: Double -> Double -> Double
+constanteTiempo peso beta = peso / (beta * gravedad)
 
--- | Velocidad de aterrizaje deseada: 8 km/h, expresada en m/s.
-velocidadObjetivo :: Double
-velocidadObjetivo = kmhAMs 8
+-- | dv/dt = g − (β·g/W)·v
+aceleracion :: Double -> Double -> Double -> Double
+aceleracion peso beta v = gravedad - (beta * gravedad / peso) * v
 
--- | La función f(t, y) del sistema de ecuaciones, con y = [x, v]:
---
--- >  dx/dt = v
--- >  dv/dt = g - (beta * g / W) * v
---
--- El tiempo no aparece en las ecuaciones, pero se recibe igual porque
--- Runge-Kutta trabaja con funciones de la forma f(t, y).
-derivadas :: Double -> Double -> Double -> [Double] -> [Double]
-derivadas beta peso _tiempo [_distancia, velocidad] =
-  [velocidad, gravedad - beta * gravedad * velocidad / peso]
-derivadas _ _ _ estado =
-  error ("derivadas: se esperaba [x, v] y se recibió " ++ show estado)
-
--- | Solución exacta de la velocidad: v(t) = (W/beta) * (1 - e^(-beta*g*t/W)).
+-- | Solución analítica: v(t) = (W/β)·(1 − e^(−t/τ)).
 velocidadExacta :: Double -> Double -> Double -> Double
-velocidadExacta beta peso tiempo =
-  (peso / beta) * (1 - exp (-beta * gravedad * tiempo / peso))
-
--- | Solución exacta de la distancia recorrida:
--- x(t) = (W/beta)*t + (W²/(beta²*g)) * e^(-beta*g*t/W) - W²/(beta²*g).
-distanciaExacta :: Double -> Double -> Double -> Double
-distanciaExacta beta peso tiempo =
-  (peso / beta) * tiempo + c * exp (-beta * gravedad * tiempo / peso) - c
+velocidadExacta peso beta t = (peso / beta) * (1 - exp (-t / tau))
   where
-    c = peso ^ (2 :: Int) / (beta ^ (2 :: Int) * gravedad)
+    tau = constanteTiempo peso beta
+
+-- | Solución analítica: x(t) = (W/β)·(t + τ·e^(−t/τ) − τ).
+distanciaExacta :: Double -> Double -> Double -> Double
+distanciaExacta peso beta t = (peso / beta) * (t + tau * exp (-t / tau) - tau)
+  where
+    tau = constanteTiempo peso beta
