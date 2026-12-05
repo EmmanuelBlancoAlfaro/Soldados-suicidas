@@ -36,7 +36,7 @@
     (cond ((eof-object? linea)
            (display "\nError: no hay mas datos de entrada.\n" (current-error-port))
            (exit 1))
-          ((interpretar minimo maximo linea) => (lambda (numero) numero))
+          ((interpretar minimo maximo linea))
           (else
            (display "  Dato invalido: escriba un numero dentro del rango indicado.\n")
            (leer-real mensaje minimo maximo)))))
