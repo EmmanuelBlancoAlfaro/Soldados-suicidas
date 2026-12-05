@@ -179,7 +179,9 @@ begin
   CalcularPaso := Min(ConstanteTiempo(peso, beta), tCaidaLibre) / PASOS_POR_ESCALA;
 end;
 
-{ Un paso RK4 del sistema dx/dt = v, dv/dt = Aceleracion(v). }
+{ Un paso RK4 del sistema dx/dt = v, dv/dt = Aceleracion(v).
+  Los incrementos k1v, ..., k4v corresponden a la velocidad y
+  k1x, ..., k4x, a la posicion. }
 procedure PasoRK4(h, peso, beta: Double; var x, v: Double);
 var
   k1v, k1x, k2v, k2x, k3v, k3x, k4v, k4x: Double;

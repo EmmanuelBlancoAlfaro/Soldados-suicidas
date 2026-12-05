@@ -189,6 +189,8 @@ contains
     end function CalcularPaso
 
     ! Un paso RK4 del sistema dx/dt = v, dv/dt = Aceleracion(v).
+    ! Los incrementos k1v, ..., k4v corresponden a la velocidad y
+    ! k1x, ..., k4x, a la posicion.
     subroutine PasoRK4(h, peso, beta, x, v)
         real(dp), intent(in)    :: h, peso, beta
         real(dp), intent(inout) :: x, v

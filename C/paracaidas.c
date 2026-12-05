@@ -169,7 +169,9 @@ static double CalcularPaso(double peso, double beta, double altura)
     return fmin(ConstanteTiempo(peso, beta), tCaidaLibre) / PASOS_POR_ESCALA;
 }
 
-/* Un paso RK4 del sistema dx/dt = v, dv/dt = Aceleracion(v). */
+/* Un paso RK4 del sistema dx/dt = v, dv/dt = Aceleracion(v).
+ * Los incrementos k1v, ..., k4v corresponden a la velocidad y
+ * k1x, ..., k4x, a la posicion. */
 static void PasoRK4(double h, double peso, double beta, double *x, double *v)
 {
     double k1v = h * Aceleracion(*v,             peso, beta);
