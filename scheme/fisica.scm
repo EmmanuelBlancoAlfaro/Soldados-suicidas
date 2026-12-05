@@ -1,61 +1,52 @@
-;;; Modelo físico de la caída amortiguada de un paracaidista.
+;;; Modelo físico de la caída amortiguada.
 ;;;
-;;; Contiene las constantes, las conversiones de unidades, las ecuaciones del
-;;; sistema y la solución exacta (analítica). Todas son funciones puras.
+;;;   (W/g) dv/dt = W - beta*v      v(0) = 0
+;;;         dx/dt = v               x(0) = 0
 ;;;
-;;; Unidades: segundos, metros, m/s, newtons. La constante beta está en kg/s.
+;;; Unidades: s, m, m/s, N. La constante beta está en kg/s (= N·s/m).
 
 (define-module (fisica)
   #:export (gravedad
-            peso-total
-            kmh-a-ms
-            ms-a-kmh
+            kmh-por-ms
             velocidad-objetivo
-            derivadas
+            peso-total
+            velocidad-caida-libre
+            constante-tiempo
+            aceleracion
             velocidad-exacta
             distancia-exacta))
 
 ;; Aceleración de la gravedad (m/s²).
 (define gravedad 9.81)
 
-;; Peso total W (en newtons) a partir de las masas en kg del paracaidista
-;; y de su equipo: W = (m_paracaidista + m_equipo) * g.
+;; 1 m/s = 3.6 km/h.
+(define kmh-por-ms 3.6)
+
+;; Velocidad de aterrizaje pedida: 8 km/h, en m/s.
+(define velocidad-objetivo (/ 8.0 kmh-por-ms))
+
+;; W = (m_p + m_e) · g, en newtons.
 (define (peso-total masa-paracaidista masa-equipo)
   (* (+ masa-paracaidista masa-equipo) gravedad))
 
-;; Convierte km/h a m/s.
-(define (kmh-a-ms kmh)
-  (/ kmh 3.6))
+;; Velocidad al llegar al suelo sin paracaídas: √(2·g·H).
+(define (velocidad-caida-libre altura)
+  (sqrt (* 2.0 gravedad altura)))
 
-;; Convierte m/s a km/h.
-(define (ms-a-kmh ms)
-  (* ms 3.6))
+;; τ = W / (β·g): tiempo en que la velocidad se acerca a W/β.
+(define (constante-tiempo peso beta)
+  (/ peso (* beta gravedad)))
 
-;; Velocidad de aterrizaje deseada: 8 km/h, expresada en m/s.
-(define velocidad-objetivo (kmh-a-ms 8))
+;; dv/dt = g − (β·g/W)·v
+(define (aceleracion peso beta v)
+  (- gravedad (* (/ (* beta gravedad) peso) v)))
 
-;; La función f(t, y) del sistema de ecuaciones, con y = (x v):
-;;
-;;   dx/dt = v
-;;   dv/dt = g - (beta * g / W) * v
-;;
-;; Recibe beta y W, y devuelve otra función que recibe t y el estado (x v).
-;; Así Runge-Kutta puede usarla como f(t, y) sin saber qué son beta y W.
-(define (derivadas beta peso)
-  (lambda (tiempo valores)
-    (let ((velocidad (cadr valores)))
-      (list velocidad
-            (- gravedad (/ (* beta gravedad velocidad) peso))))))
+;; Solución analítica: v(t) = (W/β)·(1 − e^(−t/τ)).
+(define (velocidad-exacta peso beta t)
+  (let ((tau (constante-tiempo peso beta)))
+    (* (/ peso beta) (- 1.0 (exp (/ (- t) tau))))))
 
-;; Solución exacta de la velocidad: v(t) = (W/beta) * (1 - e^(-beta*g*t/W)).
-(define (velocidad-exacta beta peso tiempo)
-  (* (/ peso beta)
-     (- 1 (exp (- (/ (* beta gravedad tiempo) peso))))))
-
-;; Solución exacta de la distancia recorrida:
-;; x(t) = (W/beta)*t + (W²/(beta²*g)) * e^(-beta*g*t/W) - W²/(beta²*g).
-(define (distancia-exacta beta peso tiempo)
-  (let ((c (/ (* peso peso) (* beta beta gravedad))))
-    (+ (* (/ peso beta) tiempo)
-       (* c (exp (- (/ (* beta gravedad tiempo) peso))))
-       (- c))))
+;; Solución analítica: x(t) = (W/β)·(t + τ·e^(−t/τ) − τ).
+(define (distancia-exacta peso beta t)
+  (let ((tau (constante-tiempo peso beta)))
+    (* (/ peso beta) (- (+ t (* tau (exp (/ (- t) tau)))) tau))))

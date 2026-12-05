@@ -1,93 +1,102 @@
-;;; Programa principal: pide los datos al usuario, busca la constante beta
-;;; y muestra los resultados.
+;;; Programa principal: lee los datos, busca beta y muestra los resultados.
+;;; Es la única parte con entrada/salida; los cálculos son funciones puras.
 ;;;
-;;; Es la única parte que hace entrada/salida. Los cálculos están en los
-;;; módulos fisica, runge-kutta y simulacion.
-;;;
-;;; Se ejecuta con:  guile -L scheme scheme/main.scm   (o make run-scheme)
+;;; Ejecutar:  guile -L scheme scheme/main.scm   (o make run-scheme)
 
-(use-modules (ice-9 format)      ; format: imprimir números con decimales
+(use-modules (ice-9 format)      ; format: números con decimales
              (ice-9 rdelim)      ; read-line: leer una línea
+             (ice-9 regex)       ; string-match: revisar el formato del número
              (fisica)
              (simulacion))
 
-;; Tiempos (s) en los que se muestra una fila de la tabla. Hay varios en el
-;; primer segundo, donde la velocidad cambia rápido, y luego cada vez más
-;; separados, porque la velocidad ya casi no cambia.
-(define tiempos-muestra
-  '(0 0.1 0.2 0.5 1 2 5 10 20 50 100 200 500 1000 2000 5000 10000))
+;; Filas de cada tabla y duración de la fase inicial (en τ).
+(define filas-tabla 20)
+(define taus-inicio 5.0)
 
-;; Convierte un texto en un número mayor que 0, o devuelve #f si no se puede.
-;; Ejemplos: "80" -> 80.0 ; "-3" -> #f ; "abc" -> #f
-(define (interpretar-positivo texto)
-  (let ((numero (string->number (string-trim-both texto))))
-    (if (and numero (real? numero) (finite? numero) (> numero 0))
-        (exact->inexact numero)
-        #f)))
+;; Rango de los datos. 100 km es el borde de la atmósfera: arriba no hay aire que frene.
+(define dato-minimo 0.001)
+(define dato-maximo 100000.0)
 
-;; Muestra un mensaje y lee un número mayor que 0.
-;; Si el dato no es válido, avisa y lo vuelve a pedir.
-(define (leer-positivo mensaje)
+;; ¿Es el texto un decimal simple: [-]dígitos[.dígitos]?
+(define (es-numero? texto)
+  (string-match "^-?[0-9]+(\\.[0-9]+)?$" texto))
+
+;; Convierte una línea en un número dentro de [mínimo, máximo], o #f.
+(define (interpretar minimo maximo linea)
+  (let ((texto (string-trim-both linea)))
+    (and (es-numero? texto)
+         (let ((valor (exact->inexact (string->number texto))))
+           (and (>= valor minimo) (<= valor maximo) valor)))))
+
+;; Pide un número entre mínimo y máximo; repite hasta recibir uno válido.
+(define (leer-real mensaje minimo maximo)
   (display mensaje)
   (force-output)
   (let ((linea (read-line)))
     (cond ((eof-object? linea)
-           (display "\nNo hay más datos de entrada.\n")
+           (display "\nError: no hay mas datos de entrada.\n" (current-error-port))
            (exit 1))
-          ((interpretar-positivo linea) => (lambda (numero) numero))
+          ((interpretar minimo maximo linea) => (lambda (numero) numero))
           (else
-           (display "  Dato inválido: escriba un número mayor que 0.\n")
-           (leer-positivo mensaje)))))
+           (display "  Dato invalido: escriba un numero dentro del rango indicado.\n")
+           (leer-real mensaje minimo maximo)))))
 
-;; Líneas con el resumen de resultados.
-(define (resumen peso altura beta)
-  (let ((final (aterrizaje beta peso altura)))
-    (list ""
-          "RESULTADOS"
-          (format #f "  Peso total W .................. ~,3f N" peso)
-          (format #f "  Constante beta encontrada ..... ~,3f kg/s" beta)
-          (format #f "  Tiempo de caída ............... ~,2f s" (tiempo final))
-          (format #f "  Velocidad de aterrizaje ....... ~,4f m/s (~,2f km/h)"
-                  (velocidad final) (ms-a-kmh (velocidad final)))
-          (format #f "  Velocidad límite W/beta ....... ~,4f m/s" (/ peso beta)))))
+;; Líneas del resumen de resultados.
+(define (resultados peso beta t-aterrizaje v-aterrizaje)
+  (list ""
+        "Resultados"
+        (format #f "  Peso combinado W          : ~12,4f N" peso)
+        (format #f "  Constante beta            : ~12,4f kg/s" beta)
+        (format #f "  Velocidad limite W/beta   : ~12,4f m/s" (/ peso beta))
+        (format #f "  Tiempo de caida           : ~12,4f s" t-aterrizaje)
+        (format #f "  Velocidad de aterrizaje   : ~12,4f m/s (~,4f km/h)"
+                v-aterrizaje (* v-aterrizaje kmh-por-ms))))
 
-;; Una fila de la tabla: tiempo, velocidad y distancia por Runge-Kutta y exactas.
-(define (fila-tabla peso beta estado)
-  (let ((t (tiempo estado)))
-    (format #f "~10,2f ~13,4f ~13,4f ~12,3f ~12,3f"
-            t (velocidad estado) (velocidad-exacta beta peso t)
-            (distancia estado) (distancia-exacta beta peso t))))
+;; Una fila: tiempo, v y x por RK4 junto a los valores exactos.
+(define (fila peso beta muestra)
+  (let ((t (car muestra))
+        (x (cadr muestra))
+        (v (cddr muestra)))
+    (format #f "~10,3f~12,6f~12,6f~14,4f~14,4f"
+            t v (velocidad-exacta peso beta t) x (distancia-exacta peso beta t))))
 
-;; Líneas de la tabla: una fila por cada tiempo de muestra anterior al
-;; aterrizaje, y al final la fila del aterrizaje.
-(define (tabla peso altura beta)
-  (let* ((final (aterrizaje beta peso altura))
-         (tiempos (filter (lambda (t) (< t (tiempo final))) tiempos-muestra))
-         (estados-muestra (map (lambda (t) (estado-en-tiempo beta peso t)) tiempos)))
-    (append
-     (list ""
-           "VELOCIDAD Y DISTANCIA EN EL TIEMPO (Runge-Kutta vs. solución exacta)"
-           "     t (s)   v RK4 (m/s) v exacta(m/s)    x RK4 (m) x exacta (m)")
-     (map (lambda (estado) (fila-tabla peso beta estado)) estados-muestra)
-     (list (string-append (fila-tabla peso beta final) "  <- aterrizaje")))))
+;; Tabla de 0 a t-final: RK4 contra la solución analítica.
+(define (tabla titulo peso beta altura t-final)
+  (append
+   (list "" titulo
+         (format #f "~10@a~12@a~12@a~14@a~14@a" "t (s)" "v RK4" "v exacta" "x RK4" "x exacta"))
+   (map (lambda (muestra) (fila peso beta muestra))
+        (muestrear peso beta altura t-final filas-tabla))))
 
 ;; Imprime una lista de líneas.
-(define (mostrar-lineas lineas)
+(define (mostrar lineas)
   (for-each (lambda (linea) (display linea) (newline)) lineas))
 
 (define (main)
-  (display "==================================================\n")
-  (display "  Caída amortiguada de un paracaidista (Scheme)\n")
-  (display "==================================================\n")
-  (let* ((masa-paracaidista (leer-positivo "Peso del paracaidista (kg): "))
-         (masa-equipo (leer-positivo "Peso del equipo (kg): "))
-         (altura (leer-positivo "Altura del salto (m): "))
-         (peso (peso-total masa-paracaidista masa-equipo)))
-    (format #t "\nBuscando beta para aterrizar a ~a km/h...\n"
-            (inexact->exact (round (ms-a-kmh velocidad-objetivo))))
-    (force-output)
-    (let ((beta (buscar-beta peso altura velocidad-objetivo)))
-      (mostrar-lineas (resumen peso altura beta))
-      (mostrar-lineas (tabla peso altura beta)))))
+  (display "Caida amortiguada de un paracaidista (Scheme)\n\n")
+  (display "Datos del salto\n")
+  (let* ((masa-paracaidista (leer-real "  Peso del paracaidista (0.001 a 100000 kg): "
+                                       dato-minimo dato-maximo))
+         (masa-equipo (leer-real "  Peso de la impedimenta    (0 a 100000 kg): "
+                                 0.0 dato-maximo))
+         (altura (leer-real "  Altura de salto       (0.001 a 100000 m) : "
+                            dato-minimo dato-maximo))
+         (peso (peso-total masa-paracaidista masa-equipo))
+         (v-caida-libre (velocidad-caida-libre altura)))
+    (if (<= v-caida-libre velocidad-objetivo)
+        (format #t "\nEn caida libre se llega a ~,4f km/h: no hace falta paracaidas.\n"
+                (* v-caida-libre kmh-por-ms))
+        (let* ((beta (buscar-beta peso altura velocidad-objetivo))
+               (aterrizaje (simular-caida peso beta altura))
+               (t-aterrizaje (car aterrizaje))
+               (v-aterrizaje (cdr aterrizaje))
+               (t-inicio (* taus-inicio (constante-tiempo peso beta))))
+          (mostrar (resultados peso beta t-aterrizaje v-aterrizaje))
+          ;; En saltos muy cortos la caída dura menos de 5τ: basta la tabla completa.
+          (when (< t-inicio t-aterrizaje)
+            (mostrar (tabla "Fase inicial (5 tau): RK4 contra solucion exacta"
+                            peso beta altura t-inicio)))
+          (mostrar (tabla "Caida completa: RK4 contra solucion exacta"
+                          peso beta altura t-aterrizaje))))))
 
 (main)
