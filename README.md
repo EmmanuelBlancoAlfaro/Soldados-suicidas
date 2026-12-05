@@ -1,9 +1,11 @@
 # Caída amortiguada de un paracaidista: paradigma funcional
 
 Proyecto Programado 2 · IC4700 Lenguajes de Programación · II Semestre 2026
+
 El problema del Proyecto 1 resuelto con funciones puras en **Haskell** y **Scheme** (Guile).
 
 Integrantes:
+
 - Sebastian Andres Chaves Rojas
 - Emmanuel Blanco Alfaro
 - Cristian Jose Borbon Martinez
@@ -26,7 +28,7 @@ El programa resuelve el movimiento con **Runge-Kutta de cuarto orden** y encuent
 | Tiempo de caída | 675.2265 s |
 | Velocidad de aterrizaje | 2.2222 m/s = 8.0000 km/h |
 
-β la encuentra el programa simulando la caída con RK4 y ajustando β por bisección. Coincide con
+El programa calcula β simulando la caída con RK4 y ajustándola por bisección. El resultado coincide con
 la velocidad límite `W/β = 8 km/h`, porque esa velocidad se alcanza en ~1 s y la caída dura ~11 min.
 Haskell, Scheme y las versiones en C, Pascal y Fortran dan **exactamente** la misma salida.
 
