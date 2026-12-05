@@ -198,15 +198,15 @@ contains
 
         k1v = h * Aceleracion(v,              peso, beta)
         k1x = h * v
-        k2v = h * Aceleracion(v + k1v/2.0_dp, peso, beta)
-        k2x = h * (v + k1v/2.0_dp)
-        k3v = h * Aceleracion(v + k2v/2.0_dp, peso, beta)
-        k3x = h * (v + k2v/2.0_dp)
+        k2v = h * Aceleracion(v + k1v / 2.0_dp, peso, beta)
+        k2x = h * (v + k1v / 2.0_dp)
+        k3v = h * Aceleracion(v + k2v / 2.0_dp, peso, beta)
+        k3x = h * (v + k2v / 2.0_dp)
         k4v = h * Aceleracion(v + k3v,        peso, beta)
         k4x = h * (v + k3v)
 
-        x = x + (k1x + 2.0_dp*k2x + 2.0_dp*k3x + k4x) / 6.0_dp
-        v = v + (k1v + 2.0_dp*k2v + 2.0_dp*k3v + k4v) / 6.0_dp
+        x = x + (k1x + 2.0_dp * k2x + 2.0_dp * k3x + k4x) / 6.0_dp
+        v = v + (k1v + 2.0_dp * k2v + 2.0_dp * k3v + k4v) / 6.0_dp
     end subroutine PasoRK4
 
     ! Integra desde el reposo hasta tocar el suelo (x = H).
