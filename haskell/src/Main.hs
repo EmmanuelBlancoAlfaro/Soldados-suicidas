@@ -72,7 +72,8 @@ resultados peso beta tAterrizaje vAterrizaje =
   , printf "  Constante beta            : %12.4f kg/s" beta
   , printf "  Velocidad limite W/beta   : %12.4f m/s" (peso / beta)
   , printf "  Tiempo de caida           : %12.4f s" tAterrizaje
-  , printf "  Velocidad de aterrizaje   : %12.4f m/s (%.4f km/h)" vAterrizaje (vAterrizaje * kmhPorMs)
+  , printf "  Velocidad de aterrizaje   : %12.4f m/s (%.4f km/h)"
+      vAterrizaje (vAterrizaje * kmhPorMs)
   ]
 
 -- | Una fila: tiempo, v y x por RK4 junto a los valores exactos.
@@ -99,7 +100,9 @@ main = do
       vCaidaLibre = velocidadCaidaLibre altura
 
   if vCaidaLibre <= velocidadObjetivo
-    then printf "\nEn caida libre se llega a %.4f km/h: no hace falta paracaidas.\n" (vCaidaLibre * kmhPorMs)
+    then
+      printf "\nEn caida libre se llega a %.4f km/h: no hace falta paracaidas.\n"
+        (vCaidaLibre * kmhPorMs)
     else do
       let beta = buscarBeta peso altura velocidadObjetivo
           (tAterrizaje, vAterrizaje) = simularCaida peso beta altura
@@ -107,5 +110,7 @@ main = do
       mapM_ putStrLn (resultados peso beta tAterrizaje vAterrizaje)
       -- En saltos muy cortos la caída dura menos de 5τ: basta la tabla completa.
       when (tInicio < tAterrizaje) $
-        mapM_ putStrLn (tabla "Fase inicial (5 tau): RK4 contra solucion exacta" peso beta altura tInicio)
-      mapM_ putStrLn (tabla "Caida completa: RK4 contra solucion exacta" peso beta altura tAterrizaje)
+        mapM_ putStrLn
+          (tabla "Fase inicial (5 tau): RK4 contra solucion exacta" peso beta altura tInicio)
+      mapM_ putStrLn
+        (tabla "Caida completa: RK4 contra solucion exacta" peso beta altura tAterrizaje)
