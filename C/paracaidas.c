@@ -41,23 +41,23 @@
 /* Indica si el texto es un decimal simple: [-]digitos[.digitos] */
 static int EsNumero(const char *texto)
 {
-    int i = 0, enteros = 0, decimales = 1;
+    int indice = 0, enteros = 0, decimales = 1;
 
-    if (texto[i] == '-')
-        i++;
-    while (isdigit((unsigned char)texto[i])) {
-        i++;
+    if (texto[indice] == '-')
+        indice++;
+    while (isdigit((unsigned char)texto[indice])) {
+        indice++;
         enteros++;
     }
-    if (texto[i] == '.') {
-        i++;
+    if (texto[indice] == '.') {
+        indice++;
         decimales = 0;
-        while (isdigit((unsigned char)texto[i])) {
-            i++;
+        while (isdigit((unsigned char)texto[indice])) {
+            indice++;
             decimales++;
         }
     }
-    return enteros > 0 && decimales > 0 && texto[i] == '\0';
+    return enteros > 0 && decimales > 0 && texto[indice] == '\0';
 }
 
 /* Pide un numero entre minimo y maximo; repite hasta recibir uno valido. */
