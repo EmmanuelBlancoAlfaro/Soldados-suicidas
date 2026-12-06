@@ -26,8 +26,8 @@ Datos tomados de los registros locales de Claude Code (`~/.claude/projects/…/*
 - **Entrada / salida:** tokens del prompt y de la respuesta.
 - **Caché:** contexto (archivos, conversación) que se reutiliza entre mensajes; se cobra más barato.
 - La sesión de revisión trabajó sobre los dos proyectos (imperativo y funcional) a la vez e
-  incluye dos rondas: refactorización y revisión a fondo con `/code-review high`. Los agentes de
-  esa revisión automática corren aparte y no aparecen en este registro.
+  incluye dos rondas: refactorización y una segunda revisión a fondo. Los subagentes que el
+  asistente usó en esa segunda revisión corren aparte y sus tokens no aparecen en este registro.
 
 ## Costo
 
@@ -36,8 +36,8 @@ Con suscripción no se paga por token: se paga una cuota fija mensual que incluy
 | Concepto | Monto |
 |---|---|
 | Claude Pro (1 mes) | US$ 20.00 |
-| Tipo de cambio de referencia | ₡ 505 por US$ |
-| **Costo del proyecto** | **≈ ₡ 10 100** (un mes de suscripción) |
+| Tipo de cambio de venta (BCCR, 4 de diciembre de 2026) | ₡ 444.44 por US$ |
+| **Costo del proyecto** | **₡ 8 888.80** (20.00 × 444.44, un mes de suscripción) |
 
-> El tipo de cambio es de referencia: se debe actualizar con el tipo de cambio de venta del BCCR
-> del día en que se pagó la suscripción.
+> Se usa el tipo de cambio de referencia de venta del Banco Central de Costa Rica publicado el
+> viernes 4 de diciembre de 2026, el último disponible al preparar esta nota (sábado 5).
