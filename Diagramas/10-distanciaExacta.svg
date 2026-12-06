@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="156" viewBox="0 0 860 156">
+<title>distanciaExacta</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#111111">
+<rect x="14.0" y="14.0" width="832.0" height="68.0" fill="#dbe5f1" stroke="#1f2933"/>
+<text x="22.0" y="34.0" font-size="15" font-weight="bold" text-anchor="start" xml:space="preserve">distanciaExacta</text>
+<text x="22.0" y="52.0" font-size="12" font-weight="normal" text-anchor="start" xml:space="preserve">Entradas: W, β, t</text>
+<text x="22.0" y="70.0" font-size="12" font-weight="normal" text-anchor="start" xml:space="preserve">Salidas: x(t) exacta</text>
+<rect x="14.0" y="82.0" width="832.0" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="20.0" y1="82.0" x2="20.0" y2="112.0" stroke="#1f2933"/>
+<line x1="840.0" y1="82.0" x2="840.0" y2="112.0" stroke="#1f2933"/>
+<text x="28.0" y="101.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">τ = constanteTiempo(W, β)</text>
+<rect x="14.0" y="112.0" width="832.0" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="22.0" y="131.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">Devolver (W / β) · (t + τ · e^(−t/τ) − τ)</text>
+</g>
+</svg>

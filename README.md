@@ -74,6 +74,8 @@ dinámicas. En otro sistema: `make run-haskell GHC="ghc -O1 -Wall"`.
 
 - [`docs/especificacion-tecnica.md`](docs/especificacion-tecnica.md): modelo, **el programa como
   función matemática**, diseño de módulos y elementos funcionales.
+- [`Diagramas/`](Diagramas/README.md): diagramas de Nassi-Shneiderman, una función por diagrama
+  (SVG + PDF), y su generador.
 - [`docs/nota-tecnica.md`](docs/nota-tecnica.md): asistente de IA, tokens y costo.
 - [`docs/prompts.md`](docs/prompts.md): secuencia de prompts.
 
@@ -85,6 +87,7 @@ dinámicas. En otro sistema: `make run-haskell GHC="ghc -O1 -Wall"`.
 │   ├── src/        Fisica.hs  RungeKutta.hs  Simulacion.hs  Main.hs
 │   └── pruebas/    Pruebas.hs
 ├── scheme/         fisica.scm  runge-kutta.scm  simulacion.scm  main.scm  pruebas.scm
+├── Diagramas/      diagramas de Nassi-Shneiderman (SVG + PDF) y su generador
 └── docs/
 ```
 

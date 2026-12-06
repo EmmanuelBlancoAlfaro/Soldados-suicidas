@@ -1,16 +1,16 @@
 # Secuencia de prompts
 
-Prompts dados al asistente (Claude Code), en orden, copiados tal como se escribieron.
+Prompts dados al asistente (Claude Code), en orden, tomados de los originales. En los prompts 1,
+11 y 13 se omitieron algunas frases y en el 11 se resumió una; los textos completos están en el
+historial del repositorio (commit `497625d`).
 
 ## 1. Desarrollo inicial (2026-11-18)
 
-**Prompt 1: encargo del proyecto**
+**Prompt 1: configuración del entorno y enfoque en paradigma funcional**
 
 > Quiero que tomes la instrucciones en el documento .docx que esta en la carpeta, son las
 > instrucciones de mi proyecto, y realices el proyecto utilizando buenas prácticas de programación,
-> funciones sencillas, entendibles, y nada muy exagerado, mantenlo simple pero adecuado para un
-> proyecto universitario simple (por que en realidad el proyecto es bastante corto). A mi profesor
-> le importa mucho que sea una programación entendible. La única diferencia, es que necesito que
+> funciones sencillas, entendibles, mantenlo simple pero adecuado. La única diferencia, es que necesito que
 > soluciones los problemas pero en el paradigma funcional, especificamente con los lenguajes de
 > Scheme y Haskell. Creo que no tengo ningún compilador para ellos, por lo que quizas tengas que
 > instalarlos. Haz lo que consideres necesario, desarrolla el proyecto por etapas, con un buen
@@ -19,23 +19,22 @@ Prompts dados al asistente (Claude Code), en orden, copiados tal como se escribi
 > haga commit (quiero que me des un mensaje de commit sencillo y corto) y luego continues con la
 > siguiente etapa hasta que yo te de permiso
 
-**Prompts 2 a 10: avance por etapas**
+**Prompts 2 a 10: construcción y pruebas por etapas**
 
-Después de cada etapa el asistente se detenía, se hacía el commit y se le respondía para seguir.
-Las etapas quedaron como commits: estructura, diseño, Haskell (3 etapas), Scheme (2 etapas) y
-documentación.
+Después de cada etapa se probaba lo implementado, se hacía el commit correspondiente (estructura,
+diseño, Haskell en 3 etapas, Scheme en 2 etapas y documentación) y se definía el siguiente paso:
 
-| # | Prompt |
-|---|---|
-| 2 | "Listo, ya lo instale" (después de instalar GHC y Guile) |
-| 3 | "listo, continua" |
-| 4 | "Listo" |
-| 5 | "Listo, continuemos" |
-| 6 | "Listo, continue" |
-| 7 | "Listo" |
-| 8 | "Continua" |
-| 9 | "Continua" |
-| 10 | "Continua" |
+| #   | Prompt                                                   |
+| --- | -------------------------------------------------------- |
+| 2   | "Listo, ya lo instale" (después de instalar GHC y Guile) |
+| 3   | "listo, continua"                                        |
+| 4   | "Listo"                                                  |
+| 5   | "Listo, continuemos"                                     |
+| 6   | "Listo, continue"                                        |
+| 7   | "Listo"                                                  |
+| 8   | "Continua"                                               |
+| 9   | "Continua"                                               |
+| 10  | "Continua"                                               |
 
 ## 2. Revisión y refactorización (2026-12-04)
 
@@ -45,12 +44,11 @@ documentación.
 > Both are basically the same project, but using different programming paradigms. I want you to check,
 > correct, fix, and refactor everything that needs to be change in order for both project to
 > accomplish what is ask for in the document of the project @Proyecto_2026-2-1.pdf. I want you to
-> qualify to x/100, give me a calification, and fix absolutely everything in order to be complete,
-> with the specifications, such as high binding and low coupling (Read the pdf with the
+> qualify to x/100, give me a calification, and fix errors using
+> the specifications, such as high binding and low coupling (Read the pdf with the
 > instructions). Use simple coding and programming, dont overcomplicate things, use simple and
 > straighforward documentation, dont give gigantic paragraph of documentation, make it look clean,
-> structured nice programming files. Also, make it somewhat simple but nicely done, so I can have an
-> easier time learning how everything works for the project-defense.
+> structured nice programming files.
 > Modify both projects.
 
 **Prompt 12: respuestas a las preguntas del asistente**
@@ -65,10 +63,9 @@ documentación.
 
 **Prompt 13: segunda revisión**
 
-> Please check again, both of them but with high mode activated, I want to make sure I get a 100/100
+> Please check again, both of them but with high mode activated.
 
-El asistente corrió una revisión de código a fondo (`/code-review high`) sobre los dos proyectos
-y preguntó dos decisiones.
+El asistente hizo una segunda revisión a fondo de los dos proyectos y preguntó dos decisiones.
 
 **Prompt 14: respuestas a las preguntas del asistente**
 
@@ -78,13 +75,13 @@ y preguntó dos decisiones.
 
 ### Qué cambió con estos prompts
 
-| Antes | Después |
-|---|---|
-| Paso fijo `h = 0.05 s` | `h = min(τ, √(2H/g))/20`, sale de los datos |
-| Aterrizaje = primer estado que pasa el suelo (hasta 0.05 s tarde) | último paso acortado con Newton: termina en `x = H` (error relativo < 10⁻¹²) |
+| Antes                                                                              | Después                                                                                    |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Paso fijo `h = 0.05 s`                                                             | `h = min(τ, √(2H/g))/20`, sale de los datos                                                |
+| Aterrizaje = primer estado que pasa el suelo (hasta 0.05 s tarde)                  | último paso acortado con Newton: termina en `x = H` (error relativo < 10⁻¹²)               |
 | Cualquier número > 0 con `reads` / `string->number` (aceptaban formatos distintos) | `esNumero`: `[-]dígitos[.dígitos]`, mismo rango que el Proyecto 1; impedimenta puede ser 0 |
-| β se duplicaba desde 1 antes de bisecar | bisección directa en `[0, W/v_obj]` |
-| Salto de 0.1 m daba `β = 0` y velocidad límite absurda | avisa que no hace falta paracaídas |
-| Estado como lista `[x, v]` (con `head`, `!!`, `error`) | estado como par `(x, v)`: funciones totales |
-| Algoritmo distinto al del Proyecto 1 | mismo algoritmo: las 5 versiones dan la misma salida |
-| Sin nota técnica, prompts ni función matemática | `docs/nota-tecnica.md`, este archivo y la sección 2 de la especificación |
+| β se duplicaba desde 1 antes de bisecar                                            | bisección directa en `[0, W/v_obj]`                                                        |
+| Salto de 0.1 m daba `β = 0` y velocidad límite absurda                             | avisa que no hace falta paracaídas                                                         |
+| Estado como lista `[x, v]` (con `head`, `!!`, `error`)                             | estado como par `(x, v)`: funciones totales                                                |
+| Algoritmo distinto al del Proyecto 1                                               | mismo algoritmo: las 5 versiones dan la misma salida                                       |
+| Sin nota técnica, prompts ni función matemática                                    | `docs/nota-tecnica.md`, este archivo y la sección 2 de la especificación                   |

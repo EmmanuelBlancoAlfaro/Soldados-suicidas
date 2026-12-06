@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="290" viewBox="0 0 860 290">
+<title>biseccion  (dentro de buscarBeta)</title>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<g font-family="DejaVu Sans Mono, Menlo, Consolas, monospace" fill="#111111">
+<rect x="14.0" y="14.0" width="832.0" height="68.0" fill="#dbe5f1" stroke="#1f2933"/>
+<text x="22.0" y="34.0" font-size="15" font-weight="bold" text-anchor="start" xml:space="preserve">biseccion  (dentro de buscarBeta)</text>
+<text x="22.0" y="52.0" font-size="12" font-weight="normal" text-anchor="start" xml:space="preserve">Entradas: inf, sup, medio</text>
+<text x="22.0" y="70.0" font-size="12" font-weight="normal" text-anchor="start" xml:space="preserve">Salidas: β</text>
+<rect x="14.0" y="82.0" width="832.0" height="194.0" fill="#f3f7ee" stroke="#1f2933"/>
+<line x1="14.0" y1="82.0" x2="155.6" y2="134.0" stroke="#1f2933"/>
+<line x1="846.0" y1="82.0" x2="155.6" y2="134.0" stroke="#1f2933"/>
+<line x1="14.0" y1="134.0" x2="846.0" y2="134.0" stroke="#1f2933"/>
+<line x1="155.6" y1="134.0" x2="155.6" y2="276.0" stroke="#1f2933"/>
+<text x="208.6" y="100.0" font-size="13" font-weight="normal" text-anchor="middle" xml:space="preserve">sup − inf ≤ TOLERANCIA_BETA · sup</text>
+<text x="24.0" y="126.0" font-size="13" font-weight="bold" text-anchor="start" xml:space="preserve">Sí</text>
+<text x="836.0" y="126.0" font-size="13" font-weight="bold" text-anchor="end" xml:space="preserve">No</text>
+<rect x="14.0" y="134.0" width="141.6" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="22.0" y="153.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">Devolver medio</text>
+<rect x="155.6" y="134.0" width="690.4" height="30.0" fill="#ffffff" stroke="#1f2933"/>
+<text x="163.6" y="153.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">nuevo = (inf + sup) / 2</text>
+<rect x="155.6" y="164.0" width="690.4" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="161.6" y1="164.0" x2="161.6" y2="194.0" stroke="#1f2933"/>
+<line x1="840.0" y1="164.0" x2="840.0" y2="194.0" stroke="#1f2933"/>
+<text x="169.6" y="183.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">(_, vAterr) = simularCaida(W, nuevo, H)</text>
+<rect x="155.6" y="194.0" width="690.4" height="82.0" fill="#f3f7ee" stroke="#1f2933"/>
+<line x1="155.6" y1="194.0" x2="500.8" y2="246.0" stroke="#1f2933"/>
+<line x1="846.0" y1="194.0" x2="500.8" y2="246.0" stroke="#1f2933"/>
+<line x1="155.6" y1="246.0" x2="846.0" y2="246.0" stroke="#1f2933"/>
+<line x1="500.8" y1="246.0" x2="500.8" y2="276.0" stroke="#1f2933"/>
+<text x="500.8" y="212.0" font-size="13" font-weight="normal" text-anchor="middle" xml:space="preserve">vAterr &gt; vObjetivo</text>
+<text x="165.6" y="238.0" font-size="13" font-weight="bold" text-anchor="start" xml:space="preserve">Sí</text>
+<text x="836.0" y="238.0" font-size="13" font-weight="bold" text-anchor="end" xml:space="preserve">No</text>
+<rect x="155.6" y="246.0" width="345.2" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="161.6" y1="246.0" x2="161.6" y2="276.0" stroke="#1f2933"/>
+<line x1="494.8" y1="246.0" x2="494.8" y2="276.0" stroke="#1f2933"/>
+<text x="169.6" y="265.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">Devolver biseccion(nuevo, sup, nuevo)</text>
+<rect x="500.8" y="246.0" width="345.2" height="30.0" fill="#fdf6e3" stroke="#1f2933"/>
+<line x1="506.8" y1="246.0" x2="506.8" y2="276.0" stroke="#1f2933"/>
+<line x1="840.0" y1="246.0" x2="840.0" y2="276.0" stroke="#1f2933"/>
+<text x="514.8" y="265.0" font-size="13" font-weight="normal" text-anchor="start" xml:space="preserve">Devolver biseccion(inf, nuevo, nuevo)</text>
+</g>
+</svg>
