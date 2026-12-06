@@ -12,21 +12,29 @@ Cada diagrama es una lista de bloques:
 
 import shutil
 import subprocess
+import tempfile
 from html import escape
 from pathlib import Path
 
-ANCHO = 760          # ancho del diagrama
+ANCHO = 860          # ancho del diagrama
 MARGEN = 14
 ALTO_FILA = 30
 SANGRIA = 28         # ancho de la barra izquierda de un ciclo
 ALTO_DECISION = 52
 COLOR = {"s": "#ffffff", "c": "#fdf6e3", "w": "#eef1f5", "if": "#f3f7ee", "titulo": "#dbe5f1"}
 
+# Fuente del PDF. rsvg-convert respeta una sola fuente, no la lista del SVG (esa
+# lista es para los navegadores). Sin esto usaba Iosevka, cuya flecha "←" se mete
+# en el espacio siguiente. Cascadia mide lo mismo que DejaVu Sans Mono (0.6 em, unos
+# 7.8 px por letra, lo que supone el calculo de anchos). Si no esta instalada, se
+# usa la fuente monoespaciada del sistema.
+FUENTE_PDF = "CaskaydiaCove NFM"
+
 
 def texto(x, y, contenido, tam=13, negrita=False, ancla="start"):
     peso = "bold" if negrita else "normal"
     return (f'<text x="{x:.1f}" y="{y:.1f}" font-size="{tam}" font-weight="{peso}" '
-            f'text-anchor="{ancla}">{escape(contenido)}</text>')
+            f'text-anchor="{ancla}" xml:space="preserve">{escape(contenido)}</text>')
 
 
 def rect(x, y, w, h, color):
@@ -58,9 +66,16 @@ def reparto(si, no):
 
 
 def centro_condicion(x, w, mitad, condicion):
-    """Centra la condicion sobre el vertice, sin que se salga del recuadro."""
-    medio_texto = len(condicion) * 7.8 / 2 + 8
-    return x + min(max(mitad, medio_texto), w - medio_texto)
+    """Centra la condicion sobre el vertice, sin que toque las diagonales.
+
+    A la altura del texto (22 px bajo el borde superior) la diagonal izquierda
+    ya entro mitad*22/ALTO_DECISION, y la derecha (w - mitad)*22/ALTO_DECISION.
+    """
+    medio_texto = len(condicion) * 7.8 / 2 + 6
+    fraccion = 22 / ALTO_DECISION
+    izquierda = x + mitad * fraccion
+    derecha = x + w - (w - mitad) * fraccion
+    return min(max(x + mitad, izquierda + medio_texto), derecha - medio_texto)
 
 
 def dibujar(bloques, x, y, w):
@@ -289,7 +304,11 @@ def main():
     print(f"{len(archivos)} diagramas SVG generados.")
     if shutil.which("rsvg-convert"):
         pdf = carpeta / "diagramas-nassi-shneiderman.pdf"
-        subprocess.run(["rsvg-convert", "-f", "pdf", "-o", str(pdf)] + archivos, check=True)
+        with tempfile.NamedTemporaryFile("w", suffix=".css") as estilo:
+            estilo.write(f'text {{ font-family: "{FUENTE_PDF}"; }}\n')
+            estilo.flush()
+            subprocess.run(["rsvg-convert", "-f", "pdf", "-s", estilo.name, "-o", str(pdf)]
+                           + archivos, check=True)
         print(f"PDF generado: {pdf.name}")
     else:
         print("No se encontró rsvg-convert: no se generó el PDF.")

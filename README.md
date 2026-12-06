@@ -44,7 +44,8 @@ $$v(t) = \frac{W}{\beta}\left(1 - e^{-t/\tau}\right) \qquad x(t) = \frac{W}{\bet
 | **Sin paracaídas** | Si en caída libre se llega a ≤ 8 km/h (`√(2gH) ≤ v_obj`, saltos de menos de ~0.25 m), se avisa que no hace falta paracaídas. |
 
 El diseño completo, módulo por módulo, está en los
-[diagramas de Nassi-Shneiderman](Diagramas/README.md).
+[diagramas de Nassi-Shneiderman](Diagramas/README.md). El mismo algoritmo, escrito como una
+función matemática, está en [`docs/funcion-matematica.md`](docs/funcion-matematica.md).
 
 ## 4. Diseño estructurado (coupling y binding)
 
@@ -121,8 +122,9 @@ Soldados-suicidas/
 ├── Pascal/         paracaidas.pas
 ├── Fortran/        paracaidas.f90
 └── docs/
-    ├── nota-tecnica.md   asistente de IA, tokens y costo
-    └── prompts.md        secuencia de prompts
+    ├── funcion-matematica.md   el algoritmo como función matemática
+    ├── nota-tecnica.md         asistente de IA, tokens y costo
+    └── prompts.md              secuencia de prompts
 ```
 
 ## Referencias
