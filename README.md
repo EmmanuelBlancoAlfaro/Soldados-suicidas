@@ -1,8 +1,16 @@
 # Soldados-suicidas: caída amortiguada de un paracaidista
 
-Proyecto Programado 1 · IC4700 Lenguajes de Programación · II Semestre 2026 · Grupo 2
-Paradigma imperativo/procedimental: **C, Pascal y Fortran**, con programación estructurada.
+IC4700 Lenguajes de Programación · II Semestre 2026 · Grupo 2
 
+Este repositorio contiene los **dos proyectos programados**, que resuelven el mismo problema:
+
+| Proyecto | Paradigma | Lenguajes | Dónde está |
+|---|---|---|---|
+| **1** | Imperativo/procedimental | C, Pascal y Fortran | la raíz del repositorio (este README) |
+| **2** | Funcional | Haskell y Scheme | [`Paradigma-funcional/`](Paradigma-funcional/README.md) |
+
+Cada proyecto tiene su propio código, diagramas, nota técnica y lista de prompts.
+Lo que sigue describe el **Proyecto 1**, hecho con programación estructurada.
 
 ## 1. El problema
 
@@ -121,10 +129,11 @@ Soldados-suicidas/
 ├── C/              paracaidas.c
 ├── Pascal/         paracaidas.pas
 ├── Fortran/        paracaidas.f90
-└── docs/
-    ├── funcion-matematica.md   el algoritmo como función matemática
-    ├── nota-tecnica.md         asistente de IA, tokens y costo
-    └── prompts.md              secuencia de prompts
+├── docs/
+│   ├── funcion-matematica.md   el algoritmo como función matemática
+│   ├── nota-tecnica.md         asistente de IA, tokens y costo
+│   └── prompts.md              secuencia de prompts
+└── Paradigma-funcional/        Proyecto 2 completo: Haskell y Scheme
 ```
 
 ## Referencias
