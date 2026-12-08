@@ -9,7 +9,7 @@ Prompts dados al asistente (Claude Code), en orden. La sección 1 es una reconst
 > conservaron. Cuando se trabajó esa etapa, el equipo contaba con la descripción general del
 > proyecto, pero no con las condiciones de entrega completas, entre ellas el requisito de
 > documentar la secuencia de prompts; por eso no se guardó una copia en ese momento. Los
-> registros locales del asistente tampoco conservan ya esa sesión, por lo que no fue posible
+> registros locales del asistente tampoco conservan ya esa sesión (porque fue hace mucho tiempo), por lo que no fue posible
 > recuperarlos.
 >
 > A continuación se presenta una **reconstrucción aproximada** de los temas que se le pidieron al

@@ -1,8 +1,6 @@
 # Secuencia de prompts
 
-Prompts dados al asistente (Claude Code), en orden, tomados de los originales. En los prompts 1,
-11 y 13 se omitieron algunas frases y en el 11 se resumió una; los textos completos están en el
-historial del repositorio (commit `497625d`).
+Prompts dados al asistente (Claude Code), en orden, tomados de los originales.
 
 ## 1. Desarrollo inicial (2026-11-18)
 
@@ -24,17 +22,17 @@ historial del repositorio (commit `497625d`).
 Después de cada etapa se probaba lo implementado, se hacía el commit correspondiente (estructura,
 diseño, Haskell en 3 etapas, Scheme en 2 etapas y documentación) y se definía el siguiente paso:
 
-| #   | Prompt                                                   |
-| --- | -------------------------------------------------------- |
-| 2   | "Listo, ya lo instale" (después de instalar GHC y Guile) |
-| 3   | "listo, continua"                                        |
-| 4   | "Listo"                                                  |
-| 5   | "Listo, continuemos"                                     |
-| 6   | "Listo, continue"                                        |
-| 7   | "Listo"                                                  |
-| 8   | "Continua"                                               |
-| 9   | "Continua"                                               |
-| 10  | "Continua"                                               |
+| #   | Prompt                                                                                         |
+| --- | ---------------------------------------------------------------------------------------------- |
+| 2   | "Listo, ya lo instale" (después de instalar GHC y Guile)                                       |
+| 3   | "listo, me parece que todo esta correcto, continua"                                            |
+| 4   | "Quiero que lo realices de manera ordenada y utilices comentarios breves y descriptivos"       |
+| 5   | "Revisa la funcionalidad del sistema con múltiples pruebas, luego continua"                    |
+| 6   | "Listo, continue"                                                                              |
+| 7   | "Refactoriza el código del archivo scheme para que tenga una mejor estructura, luego continua" |
+| 8   | "Excelente, continua"                                                                          |
+| 9   | "Continua"                                                                                     |
+| 10  | "Listo, realiza una ultima serie de pruebas"                                                   |
 
 ## 2. Revisión y refactorización (2026-12-04)
 
